@@ -11,7 +11,8 @@ Die verbindliche Schnittstelle für Simulator/Replay → Ingestion → Kafka →
 Processing steht in [docs/data-contract.md](docs/data-contract.md).
 [contracts/v1/](contracts/v1/) enthält die versionierten JSON-Schemata, den
 Sensorkatalog und ausschließlich synthetische Positiv-/Negativbeispiele.
-Die Service-Implementierungen folgen in eigenen Issues.
+Der synthetische JSONL-Replay ist mit der lokalen Kafka-Konfiguration
+reproduzierbar. [Beispiel und Broker-Prüfung](docs/jsonl-replay.md)
 
 ## Entwicklungsbefehle
 
