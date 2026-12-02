@@ -114,6 +114,11 @@ Der erste eingereichte Job schrieb die sieben Replay-Ereignisse und einen
 Snapshot mit Mikrosekunden in beiden Zeitfeldern sowie NUL und Umlauten im
 Rohzustand. Der zweite Job las dieselben Positionen erneut und schrieb sieben
 weitere Replay-Ereignisse an neuen Offsets. Die erwarteten acht beziehungsweise
-15 Zeilen und alle neun Diagnosen je Lauf stimmten. Für diesen Durchlauf wurden
-die neuen Job-Dateien auf dem vorhandenen, festgeschriebenen Processing-Image
-bereitgestellt.
+15 Zeilen und alle neun Diagnosen je Lauf stimmten.
+
+Diese Prüfung wurde in einem frischen rekursiven Checkout des Hauptrepo-Entwurfs
+mit dem dort über `stack-up` gebauten Processing-Image wiederholt. Beide
+Transportläufe und der isolierte Connector-Smoke-Test bestanden. Im
+Processing-Service bestanden 82 Tests sowie pip check, Ruff und mypy. Im frischen
+Hauptrepo-Checkout bestanden 128 Tests und alle 20 Submodulprüfungen. Ein
+Windows-spezifischer Test wurde unter Linux übersprungen.
