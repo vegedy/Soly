@@ -13,6 +13,8 @@ Processing steht in [docs/data-contract.md](docs/data-contract.md).
 Sensorkatalog und ausschließlich synthetische Positiv-/Negativbeispiele.
 Der synthetische JSONL-Replay ist mit der lokalen Kafka-Konfiguration
 reproduzierbar. [Beispiel und Broker-Prüfung](docs/jsonl-replay.md)
+Der [Flink-Transportjob](docs/transport-job.md) prüft den Kafka-Vertrag
+zur Laufzeit und speichert Messungen und Ticks in PostgreSQL.
 
 ## Entwicklungsbefehle
 
