@@ -7,8 +7,8 @@ Für weitere Versuche einen frischen Topic-Namen in beiden Befehlen verwenden.
 
 ~~~bash
 export SOLY_KAFKA_PORT=19042
-docker compose --env-file .env.example -p soly20-demo up -d --wait kafka
-docker compose --env-file .env.example -p soly20-demo exec -T kafka \
+docker compose --env-file .env.example -p soly-replay up -d --wait kafka
+docker compose --env-file .env.example -p soly-replay exec -T kafka \
   /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:19092 \
   --create --if-not-exists --topic soly-replay-demo --partitions 1 --replication-factor 1
 cd ingestion
@@ -58,7 +58,7 @@ $env:SOLY_REPLAY_TEST_BROKER = 'localhost:19042'
 ~~~
 
 Bei beendetem Versuch das eigene Projekt aus dem Hauptrepo mit
-`docker compose --env-file .env.example -p soly20-demo down` stoppen.
+`docker compose --env-file .env.example -p soly-replay down` stoppen.
 Die Broker-Daten im zugehörigen Volume bleiben dabei verfügbar.
 
 ## Prüfumfang
