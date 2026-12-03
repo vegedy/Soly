@@ -94,6 +94,11 @@ services:
   jobmanager:
     <<: *processing
     command: jobmanager
+    environment:
+      <<: *flink-environment
+      SOLY_TRANSPORT_JDBC_URL: jdbc:postgresql://postgres:5432/${SOLY_POSTGRES_DB:-soly}
+      SOLY_TRANSPORT_JDBC_USER: ${SOLY_POSTGRES_USER:-soly}
+      SOLY_TRANSPORT_JDBC_PASSWORD: ${SOLY_POSTGRES_PASSWORD:?Copy .env.example to .env or pass --env-file}
     ports:
       - "127.0.0.1:${SOLY_FLINK_PORT:-8081}:8081"
     healthcheck:
