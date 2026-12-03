@@ -1,0 +1,68 @@
+name: Pipeline end to end
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12.15'
+      - name: Run pipeline twice and verify interruption and cleanup
+        shell: bash
+        run: |
+          logs="$RUNNER_TEMP/soly-pipeline"
+          mkdir -p "$logs"
+          sentinel="soly-pipeline-unrelated-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          docker volume create "$sentinel"
+          trap 'docker volume rm "$sentinel"' EXIT
+
+          check_cleanup() {
+            local project
+            project=$(sed -n 's/^Pipeline project: //p' "$1")
+            [[ "$project" =~ ^soly-pipeline-[0-9a-f]{32}$ ]]
+            grep -Fx "Removed isolated Compose project $project." "$1"
+            local label="label=com.docker.compose.project=$project"
+            test -z "$(docker ps -aq --filter "$label")"
+            test -z "$(docker network ls -q --filter "$label")"
+            test -z "$(docker volume ls -q --filter "$label")"
+            test -z "$(docker image ls -q "$project-processing:local-stack")"
+            docker volume inspect "$sentinel" >/dev/null
+          }
+
+          for run in 1 2; do
+            ./dev.sh stack-check-pipeline 2>&1 | tee "$logs/success-$run.log"
+            check_cleanup "$logs/success-$run.log"
+          done
+          test "$(sed -n 's/^Pipeline project: //p' "$logs/success-1.log")" != \
+               "$(sed -n 's/^Pipeline project: //p' "$logs/success-2.log")"
+
+          status=0
+          ./dev.sh stack-check-pipeline --interrupt-processing 2>&1 \
+            | tee "$logs/interruption.log" || status=$?
+          test "$status" -eq 1
+          grep -F 'Kafka: verified 7 exact replay records' "$logs/interruption.log"
+          grep -E '^Pipeline verification failed: Flink job [0-9a-f]{32} unexpectedly entered CANCELED\.$' \
+            "$logs/interruption.log"
+          grep -F 'Diagnostics for ' "$logs/interruption.log"
+          check_cleanup "$logs/interruption.log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: pipeline-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/soly-pipeline/
+          retention-days: 7
