@@ -87,7 +87,67 @@ erforderlich. `./dev.sh stack-down --env-file .env.example --project-name soly-t
 stoppt das Projekt mit Erhalt der Daten. Das ausdrücklich destruktive
 `stack-reset --yes` löscht beide Projektvolumes.
 
-## Automatisierte Prüfung mit echten Diensten
+## Ende-zu-Ende-Test
+
+In einem frischen rekursiven Checkout mit Git, Python 3.12.x, Docker für
+Linux amd64 und Docker Compose ab 2.24 genügt im Hauptrepo ein Befehl:
+
+```bash
+./dev.sh stack-check-pipeline
+```
+
+Unter Windows mit Docker Desktop und Linux-Containern lautet der Aufruf
+`.\dev.ps1 stack-check-pipeline`. Unter WSL2 gilt der Unix-Aufruf. Beim ersten
+Lauf werden die gesperrten Ingestion-Abhängigkeiten und Docker-Basisimages
+benötigt. Der Befehl verwendet die gepinnten Submodule, richtet die
+Ingestion-Umgebung ein, baut das Processing-Image lokal und wartet auf die
+Compose-Dienste, den registrierten TaskManager und laufende Job-Vertices.
+
+Die Eingabe stammt aus dem synthetischen
+[`ingestion/examples/replay/events.jsonl`](../ingestion/examples/replay/events.jsonl)
+mit dessen Metadata-Sidecar und v1-Sensorprofil. Die Sollsequenz in
+[`scripts/check_transport.py`](../scripts/check_transport.py) enthält sieben
+Ereignisse. Darunter sind ein Snapshot mit `ts = 2026-10-06T10:59:57.918502Z`
+und `valid_from = 2026-10-06T11:00:00.000000Z`, der Rohzustand `-0.0100`,
+der Zustand `unknown` bei `2026-10-06T11:00:10.000001Z` und vier Raster-Ticks.
+Der Test liest das vollständige Replay bis zum Kafka-Partitionsende und
+vergleicht jeden Key (`demo_001`), Payload, Partition und Offset. Anschließend
+prüft er neun absichtlich ungültige Records und einen zusätzlichen [Präzisions-Snapshot](../scripts/check_transport.py)
+mit NUL, Nicht-ASCII-Zeichen und Mikrosekunden in beiden Zeitfeldern.
+In PostgreSQL müssen genau die acht gültigen Zeilen einschließlich aller
+Felder und ihrer Kafka-Herkunft stehen. Falsche oder unerwartete Zeilen und
+unvollständige Ergebnisse führen zum Fehler. Die Ergebnisprüfung hat ein
+Timeout von 180 Sekunden und verlangt die erwarteten Flink-Diagnosen.
+
+Jeder Aufruf erzeugt ein eigenes Compose-Projekt mit eigenen Volumes, einem
+eindeutigen Topic und drei freien Loopback-Ports. Die Testkonfiguration stammt
+aus `.env.example`. Ein lokaler Entwicklungsstack kann parallel weiterlaufen.
+Nach Erfolg, Fehler oder behandeltem Abbruch entfernt der Befehl das eigene
+Projekt samt Volumes und dem für diesen Lauf angelegten Image-Tag. Bei Fehlern
+stehen Compose-Status, Container-Logs und verfügbare Flink-Jobdiagnosen in der
+Ausgabe.
+
+Die Fehlerprobe stoppt den laufenden Flink-Job vor dem Replay. Sie muss sieben
+korrekte Kafka-Records bestätigen, anschließend `CANCELED` diagnostizieren und
+mit Exitcode 1 enden. Danach muss das isolierte Projekt entfernt sein.
+
+```bash
+./dev.sh stack-check-pipeline --interrupt-processing
+```
+
+Der separate Job `pipeline` in [GitHub Actions](../.github/workflows/pipeline.yml)
+läuft bei Pull Requests nach `main`, bei Pushes auf `main` und per manuellem
+Start. Auf `ubuntu-24.04` prüft er den rekursiv ausgecheckten Hauptrepo- und
+Submodule-Stand mit demselben Befehl zweimal nacheinander sowie mit der
+Fehlerprobe. Er überprüft, dass die Testressourcen entfernt wurden und ein
+fremdes Probevolume erhalten blieb. Das Joblimit beträgt 60 Minuten inklusive
+Image-Builds. Die Laufprotokolle stehen sieben Tage als CI-Artefakt bereit.
+
+Der Test weist den Transport synthetischer Messungen und Ticks einschließlich
+Zeitpräzision bis PostgreSQL nach. Die fachliche Energieberechnung und ihre
+Event-Time-Fenster stehen weiterhin aus.
+
+## Transportjob in einem laufenden Stack prüfen
 
 Den Stack wie oben starten und im Hauptrepo mit der Ingestion-Umgebung ausführen.
 Das Skript verwendet pro Lauf ein neues Topic, legt die Tabelle an, reicht zwei

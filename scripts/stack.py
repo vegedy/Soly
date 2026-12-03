@@ -68,7 +68,13 @@ def check_external_kafka(port: int) -> None:
 
 
 class Stack:
-    def __init__(self, env_file: Path, project: str | None = None) -> None:
+    def __init__(
+        self,
+        env_file: Path,
+        project: str | None = None,
+        *,
+        env: dict[str, str] | None = None,
+    ) -> None:
         docker = shutil.which("docker")
         if docker is None:
             raise StackError(
@@ -76,7 +82,7 @@ class Stack:
                 "run ./dev.sh inside WSL2 with Docker Engine and the Compose plugin."
             )
         self.docker = docker
-        self.env = dict(os.environ)
+        self.env = dict(os.environ if env is None else env)
         self.timeout = 180
         self.password = ""
         self.env_file = env_file.resolve()
@@ -147,7 +153,7 @@ class Stack:
         *,
         input_text: str | None = None,
         stream: bool = False,
-        timeout: int | None = None,
+        timeout: float | None = None,
     ) -> subprocess.CompletedProcess[str]:
         result = subprocess.run(
             command,
@@ -177,7 +183,7 @@ class Stack:
         *arguments: str,
         input_text: str | None = None,
         stream: bool = False,
-        timeout: int | None = None,
+        timeout: float | None = None,
     ) -> subprocess.CompletedProcess[str]:
         return self.call(
             [*self.base, *arguments],
@@ -251,6 +257,7 @@ class Stack:
                 [
                     self.docker,
                     "build",
+                    "--force-rm",
                     "--platform",
                     "linux/amd64",
                     "--iidfile",
@@ -368,7 +375,7 @@ class Stack:
     def initialize_topic_description(self) -> None:
         print(self.kafka("kafka-topics", "--describe", "--topic", self.topic).strip())
 
-    def sql(self, statement: str) -> str:
+    def sql(self, statement: str, *, timeout: float = 30) -> str:
         return self.compose(
             "exec",
             "-T",
@@ -378,7 +385,7 @@ class Stack:
             'PGPASSWORD="$POSTGRES_PASSWORD" psql -X -h 127.0.0.1 '
             '-U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -At',
             input_text=statement,
-            timeout=30,
+            timeout=timeout,
         ).stdout.strip()
 
     def smoke(self) -> None:

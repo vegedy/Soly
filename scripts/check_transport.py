@@ -56,6 +56,8 @@ PRECISE = {
     "ts": "2026-10-06T11:00:40.123455Z",
     "valid_from": "2026-10-06T11:00:40.123456Z",
 }
+TERMINAL_STATES = {"FAILED", "CANCELED", "FINISHED", "SUSPENDED"}
+UNEXPECTED_STATES = TERMINAL_STATES | {"FAILING", "CANCELLING", "RESTARTING"}
 
 
 def wire(event: dict[str, Any]) -> bytes:
@@ -147,22 +149,29 @@ def replay(stack: Stack, broker: str, topic: str) -> None:
         raise StackError(f"Unexpected replay result: {result.stdout}")
 
 
-def wait_for(predicate: Callable[[], bool], description: str, timeout: int) -> None:
+def wait_for(
+    predicate: Callable[[float], bool], description: str, timeout: int
+) -> None:
     deadline = time.monotonic() + timeout
-    while not predicate():
-        if time.monotonic() >= deadline:
-            raise StackError(f"Timed out waiting for {description}.")
-        time.sleep(1)
+    while (remaining := deadline - time.monotonic()) > 0:
+        if predicate(remaining):
+            return
+        time.sleep(min(1, max(0, deadline - time.monotonic())))
+    raise StackError(f"Timed out waiting for {description}.")
 
 
-def job_state(stack: Stack, job_id: str) -> str:
+def flink_url(stack: Stack) -> str:
     port = int(stack.config["services"]["jobmanager"]["ports"][0]["published"])
-    with urlopen(f"http://127.0.0.1:{port}/jobs/{job_id}", timeout=5) as response:
-        return str(json.load(response)["state"])
+    return f"http://127.0.0.1:{port}"
 
 
-@contextmanager
-def submitted_job(stack: Stack, topic: str, run: int) -> Iterator[str]:
+def job_details(stack: Stack, job_id: str, timeout: float = 5) -> dict[str, Any]:
+    with urlopen(f"{flink_url(stack)}/jobs/{job_id}", timeout=timeout) as response:
+        details: dict[str, Any] = json.load(response)
+        return details
+
+
+def submit_job(stack: Stack, topic: str, run: int) -> str:
     output = stack.compose(
         "exec",
         "-T",
@@ -182,18 +191,36 @@ def submitted_job(stack: Stack, topic: str, run: int) -> Iterator[str]:
         raise StackError("Flink did not report a submitted job ID.")
     job_id = match[1]
     print(f"Flink run {run} submitted with JobID {job_id}", flush=True)
+    return job_id
+
+
+def cancel_job(stack: Stack, job_id: str) -> None:
+    if job_details(stack, job_id)["state"] not in TERMINAL_STATES:
+        stack.compose(
+            "exec",
+            "-T",
+            "jobmanager",
+            "/opt/flink/bin/flink",
+            "cancel",
+            job_id,
+            timeout=30,
+        )
+        wait_for(
+            lambda remaining: (
+                job_details(stack, job_id, min(5, remaining))["state"] == "CANCELED"
+            ),
+            "Flink cancellation",
+            stack.timeout,
+        )
+
+
+@contextmanager
+def submitted_job(stack: Stack, topic: str, run: int) -> Iterator[str]:
+    job_id = submit_job(stack, topic, run)
     try:
         yield job_id
     finally:
-        if job_state(stack, job_id) not in {"FAILED", "CANCELED", "FINISHED"}:
-            stack.compose(
-                "exec", "-T", "jobmanager", "/opt/flink/bin/flink", "cancel", job_id
-            )
-            wait_for(
-                lambda: job_state(stack, job_id) == "CANCELED",
-                "Flink cancellation",
-                stack.timeout,
-            )
+        cancel_job(stack, job_id)
 
 
 def expected_row(topic: str, offset: int, event: dict[str, Any]) -> list[object]:
@@ -219,36 +246,63 @@ def check_run(
     rows: list[list[object]],
     diagnoses: list[str],
     run: int,
+    *,
+    isolated: bool = False,
 ) -> None:
-    def ready() -> bool:
-        state = job_state(stack, job_id)
-        if state in {"FAILING", "FAILED", "RESTARTING", "CANCELED", "FINISHED"}:
+    expected = {tuple(row[:3]): row for row in rows}
+    missing = set(expected)
+    # The owned database must contain exactly the expected rows across all topics.
+    scope = "" if isolated else f"WHERE source_topic = '{topic}'"
+
+    def ready(remaining: float) -> bool:
+        state = job_details(stack, job_id, min(5, remaining))["state"]
+        if state in UNEXPECTED_STATES:
             raise StackError(f"Flink job {job_id} unexpectedly entered {state}.")
-        count = stack.sql(
-            f"SELECT count(*) FROM soly_transport_events WHERE source_topic = '{topic}';"
-        )
-        return state == "RUNNING" and int(count) >= len(rows)
+        sql = f"""
+            SELECT json_build_array(source_topic, source_partition, source_offset,
+                schema_version, event_type, encode(installation_id, 'hex'), ts,
+                encode(entity_id, 'hex'), encode(raw_state, 'hex'), measurement_kind, valid_from)
+            FROM soly_transport_events {scope};
+        """
+        actual = set()
+        for line in stack.sql(sql, timeout=min(remaining, 10)).splitlines():
+            row = json.loads(line)
+            position = tuple(row[:3])
+            if position not in expected or position in actual:
+                raise StackError(f"Run {run}: unexpected PostgreSQL row: {row!r}")
+            if row != expected[position]:
+                raise StackError(
+                    f"Run {run}: incorrect PostgreSQL row: {row!r}; "
+                    f"expected {expected[position]!r}"
+                )
+            actual.add(position)
+        missing.clear()
+        missing.update(expected.keys() - actual)
+        return state == "RUNNING" and not missing
 
-    wait_for(ready, f"PostgreSQL rows written by Flink run {run}", stack.timeout)
-    actual = [
-        json.loads(row)
-        for row in stack.sql(f"""
-        SELECT json_build_array(source_topic, source_partition, source_offset,
-            schema_version, event_type, encode(installation_id, 'hex'), ts,
-            encode(entity_id, 'hex'), encode(raw_state, 'hex'), measurement_kind, valid_from)
-        FROM soly_transport_events WHERE source_topic = '{topic}' ORDER BY source_offset;
-    """).splitlines()
-    ]
-    if actual != rows:
-        raise StackError(f"Run {run}: PostgreSQL rows differ from expected: {actual}")
-
-    def diagnosed() -> bool:
-        output = stack.compose("logs", "--no-color", "taskmanager").stdout
+    def diagnosed(remaining: float) -> bool:
+        output = stack.compose(
+            "logs", "--no-color", "taskmanager", timeout=remaining
+        ).stdout
         if "private-canary" in output:
             raise StackError("TaskManager logs contained a rejected payload value.")
         return all(output.count(diagnosis) >= run for diagnosis in diagnoses)
 
-    wait_for(diagnosed, f"rejection diagnostics for run {run}", stack.timeout)
+    def complete(remaining: float) -> bool:
+        return ready(remaining / 2) and diagnosed(remaining / 2)
+
+    try:
+        wait_for(
+            complete,
+            f"exact PostgreSQL rows and diagnostics for run {run}",
+            stack.timeout,
+        )
+    except StackError:
+        if missing:
+            print(
+                f"Unverified PostgreSQL positions: {sorted(missing)!r}", file=sys.stderr
+            )
+        raise
     print(
         f"Run {run}: verified {len(rows)} exact rows and {len(diagnoses)} rejection diagnostics.",
         flush=True,
@@ -271,13 +325,8 @@ def validate(stack: Stack) -> None:
         "--replication-factor",
         "1",
     )
-    replay(stack, broker, topic)
-    diagnoses = send_probes(broker, topic)
+    first_rows, diagnoses = publish_fixture(stack, broker, topic)
     precise_offset = len(REPLAY) + len(diagnoses)
-    first_rows = [
-        expected_row(topic, offset, event) for offset, event in enumerate(REPLAY)
-    ]
-    first_rows.append(expected_row(topic, precise_offset, PRECISE))
     with submitted_job(stack, topic, 1) as first:
         check_run(stack, first, topic, first_rows, diagnoses, 1)
     replay(stack, broker, topic)
@@ -287,6 +336,86 @@ def validate(stack: Stack) -> None:
     ]
     with submitted_job(stack, topic, 2) as second:
         check_run(stack, second, topic, first_rows + extra_rows, diagnoses, 2)
+
+
+def check_kafka_replay(broker: str, topic: str, timeout: int) -> None:
+    kafka = import_module("confluent_kafka")
+    consumer = kafka.Consumer(
+        {
+            "bootstrap.servers": broker,
+            "group.id": f"{topic}-verification",
+            "enable.auto.commit": False,
+            "enable.partition.eof": True,
+            "allow.auto.create.topics": False,
+        }
+    )
+    offset = 0
+    key = INSTALLATION.encode()
+    try:
+        consumer.assign([kafka.TopicPartition(topic, 0, 0)])
+
+        def reached_end(remaining: float) -> bool:
+            nonlocal offset
+            while remaining > 0:
+                started = time.monotonic()
+                record = consumer.poll(min(1, remaining))
+                remaining -= time.monotonic() - started
+                if record is None:
+                    break
+                error = record.error()
+                if error is not None:
+                    if error.code() != kafka.KafkaError._PARTITION_EOF:
+                        raise StackError(f"Kafka replay verification failed: {error}")
+                    if offset != len(REPLAY) or record.offset() != offset:
+                        raise StackError(
+                            f"Kafka replay ended at offset {record.offset()} after "
+                            f"{offset} records; expected {len(REPLAY)} records."
+                        )
+                    return True
+                if offset >= len(REPLAY):
+                    raise StackError(
+                        f"Unexpected Kafka replay record at offset {offset}."
+                    )
+                expected = json.dumps(REPLAY[offset], sort_keys=True)
+                try:
+                    actual = json.dumps(json.loads(record.value()), sort_keys=True)
+                except (TypeError, ValueError) as error:
+                    raise StackError(
+                        f"Invalid Kafka JSON at offset {offset}: {error}"
+                    ) from error
+                if (
+                    record.topic(),
+                    record.partition(),
+                    record.offset(),
+                    record.key(),
+                    actual,
+                ) != (topic, 0, offset, key, expected):
+                    raise StackError(
+                        f"Incorrect Kafka replay record at offset {offset}: "
+                        f"partition={record.partition()} offset={record.offset()} "
+                        f"key={record.key()!r} payload={actual}; expected key={key!r} payload={expected}"
+                    )
+                offset += 1
+            return False
+
+        wait_for(reached_end, "the complete Kafka replay and partition end", timeout)
+    finally:
+        consumer.close()
+    print(f"Kafka: verified {offset} exact replay records, including keys.", flush=True)
+
+
+def publish_fixture(
+    stack: Stack, broker: str, topic: str
+) -> tuple[list[list[object]], list[str]]:
+    replay(stack, broker, topic)
+    check_kafka_replay(broker, topic, stack.timeout)
+    diagnoses = send_probes(broker, topic)
+    precise_offset = len(REPLAY) + len(diagnoses)
+    first_rows = [
+        expected_row(topic, offset, event) for offset, event in enumerate(REPLAY)
+    ]
+    first_rows.append(expected_row(topic, precise_offset, PRECISE))
+    return first_rows, diagnoses
 
 
 def main() -> None:
