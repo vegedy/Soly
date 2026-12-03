@@ -99,6 +99,13 @@ def cleanup(stack: Stack) -> None:
     print(f"Removed isolated Compose project {stack.project}.", flush=True)
 
 
+def report_failure(error: BaseException) -> int:
+    interrupted = isinstance(error, KeyboardInterrupt)
+    detail = "interrupted" if interrupted else str(error) or type(error).__name__
+    print(f"Pipeline verification failed: {detail}", file=sys.stderr, flush=True)
+    return 130 if interrupted else 1
+
+
 def run_pipeline(interrupt_processing: bool) -> int:
     stack = isolated_stack()
     job_id = None
@@ -135,12 +142,7 @@ def run_pipeline(interrupt_processing: bool) -> int:
             flush=True,
         )
     except (*FAILURES, KeyboardInterrupt) as error:
-        result = 130 if isinstance(error, KeyboardInterrupt) else 1
-        print(
-            f"Pipeline verification failed: {error or 'interrupted'}",
-            file=sys.stderr,
-            flush=True,
-        )
+        result = report_failure(error)
         diagnostics(stack, job_id)
     finally:
         try:
@@ -180,10 +182,7 @@ def main(arguments: list[str] | None = None, *, bootstrap: bool = True) -> int:
             os.execv(python, command)
         return subprocess.run(command, cwd=ROOT, check=False).returncode
     except (*FAILURES, KeyboardInterrupt) as error:
-        print(
-            f"Pipeline verification failed: {error or 'interrupted'}", file=sys.stderr
-        )
-        return 130 if isinstance(error, KeyboardInterrupt) else 1
+        return report_failure(error)
 
 
 if __name__ == "__main__":
