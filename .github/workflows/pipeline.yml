@@ -32,15 +32,16 @@ jobs:
           trap 'docker volume rm "$sentinel"' EXIT
 
           check_cleanup() {
-            local project
+            local project containers networks volumes images
             project=$(sed -n 's/^Pipeline project: //p' "$1")
             [[ "$project" =~ ^soly-pipeline-[0-9a-f]{32}$ ]]
             grep -Fx "Removed isolated Compose project $project." "$1"
             local label="label=com.docker.compose.project=$project"
-            test -z "$(docker ps -aq --filter "$label")"
-            test -z "$(docker network ls -q --filter "$label")"
-            test -z "$(docker volume ls -q --filter "$label")"
-            test -z "$(docker image ls -q "$project-processing:local-stack")"
+            containers=$(docker ps -aq --filter "$label")
+            networks=$(docker network ls -q --filter "$label")
+            volumes=$(docker volume ls -q --filter "$label")
+            images=$(docker image ls -q "$project-processing:local-stack")
+            test -z "$containers$networks$volumes$images"
             docker volume inspect "$sentinel" >/dev/null
           }
 

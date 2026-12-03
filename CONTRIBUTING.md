@@ -134,8 +134,9 @@ standardmäßig eine eigene `.venv` und verändert keine globalen Python-Pakete.
 Die Hauptrepo-CI führt Vertrags-, Lint-/Typ- und Herkunftsprüfungen bei Pushes und
 PRs nach `main` aus. Service-CI führt Python-Prüfungen bei jedem Push und PR nach
 `main` aus; Docker-Build und Smoke-Test laufen dort nur bei Push auf `main` nach
-erfolgreichen Python-Prüfungen. Ein grüner PR-Lauf belegt keinen Docker-Build und
-keinen Ende-zu-Ende-Durchlauf. Bei Laufzeit-/Lock-/Connectoränderungen zusätzlich
+erfolgreichen Python-Prüfungen. Für den integrierten Stand baut der separate
+[Pipeline-Job](docs/transport-job.md#ende-zu-ende-test) das Processing-Image
+und prüft den vollständigen Transportweg. Bei Laufzeit-/Lock-/Connectoränderungen zusätzlich
 betroffene Images und Smoke-Tests gemäß Service-README prüfen. Für reine
 Dokumentationsänderungen sind keine erneuten Image-Builds erforderlich.
 

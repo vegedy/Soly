@@ -257,6 +257,7 @@ class Stack:
                 [
                     self.docker,
                     "build",
+                    "--force-rm",
                     "--platform",
                     "linux/amd64",
                     "--iidfile",
