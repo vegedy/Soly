@@ -56,6 +56,7 @@ Unter Windows PowerShell (mit Python 3.12.x):
 | `check` | `pip check`, pytest, Ruff-Linting, Ruff-Formatprüfung und mypy einschließlich `scripts/`; stoppt beim ersten Fehler. |
 | `format` | Schreibt ausdrücklich Ruff-Formatänderungen in Projektdateien. |
 | `check-integration` | Prüft Service-Vertragskopien, Herkunft und gemeinsame Entwicklungsskripte; benötigt initialisierte Submodule und vollständige Hauptrepo-Historie. |
+| `stack-check-pipeline` | Prüft den Datenweg JSONL → Ingestion → Kafka → Flink → PostgreSQL in einem eigenen Docker-Compose-Projekt. [Ablauf und Fehlerprobe](docs/transport-job.md#ende-zu-ende-test) |
 
 `check` formatiert keine Dateien und legt Tool-Caches/Bytecode nicht im Checkout
 an. Externe Fehlercodes werden weitergegeben. Diese Python-Prüfbefehle
