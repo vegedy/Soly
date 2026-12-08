@@ -9,6 +9,7 @@ from decimal import Decimal
 from importlib import import_module
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from time import monotonic
 from typing import Any
 from urllib.request import urlopen
 
@@ -28,6 +29,7 @@ BASE_US = (BASE - EPOCH) // timedelta(microseconds=1)
 EVALUATION = "pipeline-energy"
 FAST = "demo_001"
 SLOW = "slow_installation"
+PARTITIONS = 3
 
 
 def at(seconds: int, us: int = 0) -> str:
@@ -309,6 +311,61 @@ def run_replay(
     )
 
 
+def replay_partition(broker: str, topic: str, timeout: int) -> int:
+    kafka = import_module("confluent_kafka")
+    consumer = kafka.Consumer(
+        {"bootstrap.servers": broker, "group.id": f"{topic}-probe"}
+    )
+    transient_codes = {
+        kafka.KafkaError._ALL_BROKERS_DOWN,
+        kafka.KafkaError._DESTROY_BROKER,
+        kafka.KafkaError._TIMED_OUT,
+        kafka.KafkaError._TRANSPORT,
+    }
+    high_offsets: list[int] = []
+    last_error: Exception | None = None
+
+    def offsets_known(remaining: float) -> bool:
+        nonlocal last_error
+        deadline = monotonic() + remaining
+        for partition in range(len(high_offsets), PARTITIONS):
+            remaining = deadline - monotonic()
+            if remaining <= 0:
+                return False
+            last_error = None
+            try:
+                _, high = consumer.get_watermark_offsets(
+                    kafka.TopicPartition(topic, partition), timeout=min(5, remaining)
+                )
+            except kafka.KafkaException as error:
+                failure = error.args[0]
+                if failure.fatal() or not (
+                    failure.retriable() or failure.code() in transient_codes
+                ):
+                    raise StackError(
+                        f"Cannot read Kafka offsets for {topic}[{partition}]: {failure}"
+                    ) from error
+                last_error = error
+                return False
+            high_offsets.append(high)
+        return True
+
+    try:
+        wait_for(offsets_known, f"Kafka offsets for {topic}", timeout)
+    except StackError as error:
+        if last_error is None:
+            raise
+        raise StackError(
+            f"{error} Last error for {topic}[{len(high_offsets)}]: {last_error}"
+        ) from last_error
+    finally:
+        consumer.close()
+
+    populated = [partition for partition, high in enumerate(high_offsets) if high]
+    require(len(populated) == 1, f"Replay must occupy one partition: {populated}")
+    return populated[0]
+
+
 def check_energy(stack: Stack, broker: str, track_job: Callable[[str], None]) -> None:
     topic = f"{stack.topic}-energy"
     stack.kafka(
@@ -317,7 +374,7 @@ def check_energy(stack: Stack, broker: str, track_job: Callable[[str], None]) ->
         "--topic",
         topic,
         "--partitions",
-        "3",
+        str(PARTITIONS),
         "--replication-factor",
         "1",
     )
@@ -343,22 +400,8 @@ def check_energy(stack: Stack, broker: str, track_job: Callable[[str], None]) ->
         job = submit(stack, topic, 1, track_job)
         run_replay(stack, broker, topic, fixtures, profile)
 
-    consumer = kafka.Consumer(
-        {"bootstrap.servers": broker, "group.id": f"{topic}-probe"}
-    )
-    try:
-        populated = [
-            index
-            for index in range(3)
-            if consumer.get_watermark_offsets(
-                kafka.TopicPartition(topic, index), timeout=5
-            )[1]
-        ]
-    finally:
-        consumer.close()
-    require(len(populated) == 1, f"Replay must occupy one partition: {populated}")
-    fast = populated[0]
-    slow = (fast + 1) % 3
+    fast = replay_partition(broker, topic, stack.timeout)
+    slow = (fast + 1) % PARTITIONS
     send(slow, tick(SLOW, 60))
 
     def observe(expected_seconds: int, keep_slow_at: int | None = None) -> None:
