@@ -5,6 +5,23 @@ und schreibt je Anlage und UTC-Minute sechs Energiemengen nach PostgreSQL.
 Der [Transportjob](transport-job.md) prüft weiterhin die Rohereignisse.
 Die Leistungsbilanz und die Abdeckungsregeln stehen beim [Rechenkern](energy-core.md).
 
+## Einordnung in die geplante Fensterhierarchie
+
+[SOLY-24](https://github.com/vegedy/Soly/issues/24) integriert zunächst direkt
+in UTC-Minuten, um Ereigniszeit, Fensterabschluss und PostgreSQL-UPSERTs im
+Stream gemeinsam zu prüfen. Das ist ein Zwischenstand gegenüber der
+Architekturreferenz des Projekts (§§ 2 und 10).
+
+Im Zielbild integriert der Rechenkern die Messintervalle an halboffenen
+10-Sekunden-Grenzen in UTC. Aus sechs abgeschlossenen 10-Sekunden-Fenstern
+entsteht eine Minute. Abgeschlossene Minuten werden anschließend nach
+Kalendertagen in `Europe/Berlin` aggregiert. Auf jeder Stufe werden die
+additiven Energiemengen und Abdeckungsdauern summiert und Qualitätsgründe
+fortgeführt. Die Hierarchie muss dieselbe zeitgewichtete Integration abbilden.
+Für historische 10-Sekunden-Werte ist ein Replay der ursprünglichen
+Messereignisse erforderlich. Die gespeicherten Minutenwerte enthalten keine
+Aufteilung auf die sechs Teilfenster.
+
 ## Start im lokalen Stack
 
 Im Hauptrepo mit den gepinnten Submodulen und Docker für Linux amd64 ausführen.
