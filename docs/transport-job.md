@@ -4,7 +4,8 @@ Der Flink-Job liest Messungen und Ticks aus einem Kafka-Topic, prüft den
 [Ereignisvertrag v1](data-contract.md) und schreibt je gültiger Kafka-Position
 eine Zeile in `soly_transport_events`. Die Tabelle dient dem technischen
 Nachweis der übertragenen Daten. Rohzustände wie `unknown`, `NaN` und leere
-Strings bleiben erhalten. Die fachliche Interpretation folgt in späteren Jobs.
+Strings bleiben erhalten. Der dienstunabhängige [Rechenkern](energy-core.md)
+beschreibt die fachliche Interpretation.
 
 ## Lokal starten und Job einreichen
 
@@ -144,8 +145,9 @@ fremdes Probevolume erhalten blieb. Das Joblimit beträgt 60 Minuten inklusive
 Image-Builds. Die Laufprotokolle stehen sieben Tage als CI-Artefakt bereit.
 
 Der Test weist den Transport synthetischer Messungen und Ticks einschließlich
-Zeitpräzision bis PostgreSQL nach. Die fachliche Energieberechnung und ihre
-Event-Time-Fenster stehen weiterhin aus.
+Zeitpräzision bis PostgreSQL nach. Die Energie-Sollfälle laufen separat im
+[Rechenkern](energy-core.md). Die Integration in Flink und die Persistenz der
+Energiefenster folgen in SOLY-24.
 
 ## Transportjob in einem laufenden Stack prüfen
 

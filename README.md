@@ -15,6 +15,8 @@ Der synthetische JSONL-Replay ist mit der lokalen Kafka-Konfiguration
 reproduzierbar. [Beispiel und Broker-Prüfung](docs/jsonl-replay.md)
 Der [Flink-Transportjob](docs/transport-job.md) prüft den Kafka-Vertrag
 zur Laufzeit und speichert Messungen und Ticks in PostgreSQL.
+Der [Rechenkern](docs/energy-core.md) berechnet Hausleistung und Energie aus
+v1-Messungen und weist die Abdeckung je Energiemenge aus.
 
 ## Entwicklungsbefehle
 
