@@ -3,6 +3,7 @@
 import json
 import re
 import sys
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from importlib import import_module
@@ -60,7 +61,7 @@ def measurement(**raw: Any) -> dict[str, Any]:
     }
 
 
-def submit(stack: Stack, topic: str, run: int) -> str:
+def submit(stack: Stack, topic: str, run: int, track_job: Callable[[str], None]) -> str:
     output = stack.compose(
         "exec",
         "-T",
@@ -92,6 +93,7 @@ def submit(stack: Stack, topic: str, run: int) -> str:
     if not match:
         raise StackError("Flink did not report an energy job ID.")
     job = match[1]
+    track_job(job)
     print(f"Energy run {run} submitted with JobID {job}", flush=True)
 
     def running(remaining: float) -> bool:
@@ -124,6 +126,24 @@ def watermark(stack: Stack, job: str, remaining: float) -> int | None:
     if not metrics or "min" not in metrics[0]:
         return None
     return int(Decimal(str(metrics[0]["min"])))
+
+
+def partition_watermark(
+    stack: Stack, job: str, partition: int, remaining: float
+) -> int | None:
+    details = checked_job(stack, job, remaining)
+    vertex = next(
+        item["id"]
+        for item in details["vertices"]
+        if "Energy partition watermarks" in item["name"]
+    )
+    path = (
+        f"/jobs/{job}/vertices/{vertex}/subtasks/{partition}/metrics"
+        "?get=Energy_partition_watermarks.currentOutputWatermark"
+    )
+    with urlopen(f"{flink_url(stack)}{path}", timeout=min(5, remaining)) as response:
+        metrics = json.load(response)
+    return int(metrics[0]["value"]) if metrics else None
 
 
 def read_rows(stack: Stack) -> list[dict[str, Any]]:
@@ -289,7 +309,7 @@ def run_replay(
     )
 
 
-def check_energy(stack: Stack, broker: str) -> None:
+def check_energy(stack: Stack, broker: str, track_job: Callable[[str], None]) -> None:
     topic = f"{stack.topic}-energy"
     stack.kafka(
         "kafka-topics",
@@ -320,7 +340,7 @@ def check_energy(stack: Stack, broker: str) -> None:
     with TemporaryDirectory(prefix="soly-energy-") as directory:
         fixtures = Path(directory)
         profile = configure(stack, fixtures)
-        job = submit(stack, topic, 1)
+        job = submit(stack, topic, 1, track_job)
         run_replay(stack, broker, topic, fixtures, profile)
 
     consumer = kafka.Consumer(
@@ -379,6 +399,16 @@ def check_energy(stack: Stack, broker: str) -> None:
     observe(90, 90)
     no_target_window()
     send(fast, tick(FAST, 100))
+
+    def fast_ready(remaining: float) -> bool:
+        send(slow, tick(SLOW, 90))
+        return (
+            partition_watermark(stack, job, fast, remaining) == BASE_US // 1000 + 69_999
+        )
+
+    wait_for(
+        fast_ready, "fast Kafka partition to cross the first minute", stack.timeout
+    )
     observe(90, 90)
     no_target_window()
     send(slow, tick(SLOW, 100))
@@ -401,7 +431,7 @@ def check_energy(stack: Stack, broker: str) -> None:
         ),
         measurement(**change("pv", "99", 130)),
     )
-    # Four ten-second grid ticks starting at the replay end, then inspect actual progress.
+    # Five ten-second grid ticks starting at the replay end, then inspect actual progress.
     send(fast, *(tick(FAST, second) for second in range(130, 171, 10)))
     send(slow, *(tick(SLOW, second) for second in range(130, 171, 10)))
     observe(170)
@@ -422,7 +452,7 @@ def check_energy(stack: Stack, broker: str) -> None:
         AND energy_wh = 10 AND metric = 'house';
     """)
     require(read_rows(stack) != expected, "The UPSERT sentinel did not change a row.")
-    job = submit(stack, topic, 2)
+    job = submit(stack, topic, 2, track_job)
     observe(170)
     wait_for(
         lambda remaining: (

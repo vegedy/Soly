@@ -110,8 +110,13 @@ def report_failure(error: BaseException) -> int:
 
 def run_pipeline(interrupt_processing: bool) -> int:
     stack = isolated_stack()
-    job_id = None
+    job_id: str | None = None
     result = 0
+
+    def track_job(current: str) -> None:
+        nonlocal job_id
+        job_id = current
+
     print(f"Pipeline project: {stack.project}", flush=True)
     try:
         stack.up()
@@ -140,7 +145,7 @@ def run_pipeline(interrupt_processing: bool) -> int:
         if interrupt_processing:
             raise StackError("Pipeline succeeded after the deliberate interruption.")
         cancel_job(stack, job_id)
-        check_energy(stack, f"localhost:{port}")
+        check_energy(stack, f"localhost:{port}", track_job)
         print(
             "Pipeline passed: JSONL → Ingestion → Kafka → Flink → PostgreSQL.",
             flush=True,
