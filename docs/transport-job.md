@@ -145,9 +145,7 @@ fremdes Probevolume erhalten blieb. Das Joblimit beträgt 60 Minuten inklusive
 Image-Builds. Die Laufprotokolle stehen sieben Tage als CI-Artefakt bereit.
 
 Der Test weist den Transport synthetischer Messungen und Ticks einschließlich
-Zeitpräzision bis PostgreSQL nach. Die Energie-Sollfälle laufen separat im
-[Rechenkern](energy-core.md). Die Integration in Flink und die Persistenz der
-Energiefenster folgen in SOLY-24.
+Zeitpräzision bis PostgreSQL nach und prüft anschließend den [Energiejob](energy-windows.md).
 
 ## Transportjob in einem laufenden Stack prüfen
 

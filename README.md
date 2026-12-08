@@ -17,6 +17,7 @@ Der [Flink-Transportjob](docs/transport-job.md) prüft den Kafka-Vertrag
 zur Laufzeit und speichert Messungen und Ticks in PostgreSQL.
 Der [Rechenkern](docs/energy-core.md) berechnet Hausleistung und Energie aus
 v1-Messungen und weist die Abdeckung je Energiemenge aus.
+Der [Energiejob](docs/energy-windows.md) speichert die Ergebnisse für UTC-Minuten in PostgreSQL.
 
 ## Entwicklungsbefehle
 

@@ -3,8 +3,7 @@
 Das Processing-Modul `soly_processing.energy` verarbeitet Messungen nach dem
 [Ereignisvertrag v1](data-contract.md). Aufruf und Python-Schnittstelle stehen
 in der [Processing-Anleitung des integrierten Commits](https://github.com/vegedy/Soly-Processing/blob/270728eb0ee9ab1a9a703095c25d737bfe725978/README.md#rechenkern-verwenden).
-SOLY-24 übernimmt die Flink-Integration mit Watermarks, UTC-Minutenfenstern und
-PostgreSQL-Ergebnissen.
+Der [Energiejob](energy-windows.md) verwendet den Rechenkern für UTC-Minutenfenster in Flink.
 
 ## Leistung und Energie
 
@@ -55,5 +54,4 @@ können PV- und Netzenergie vollständig sein, während für die Hausenergie nur
 die Energie nach der Initialisierung der Batterie verfügbar ist.
 
 Die fachlichen Solltests laufen im Processing-Service ohne laufende Dienste.
-Der [Ende-zu-Ende-Test](transport-job.md#ende-zu-ende-test) prüft weiterhin den
-technischen Transport von Messungen und Ticks bis PostgreSQL.
+Der [Ende-zu-Ende-Test](energy-windows.md#wiederholung-und-prüfung) prüft die Fenster bis PostgreSQL.
