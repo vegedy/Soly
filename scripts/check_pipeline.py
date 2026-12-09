@@ -12,6 +12,7 @@ from types import FrameType
 from urllib.request import urlopen
 from uuid import uuid4
 
+from scripts.check_energy import check_energy
 from scripts.check_transport import (
     UNEXPECTED_STATES,
     cancel_job,
@@ -65,6 +66,7 @@ def isolated_stack() -> Stack:
             listener.bind(("127.0.0.1", 0))
             env[f"SOLY_{service}_PORT"] = str(listener.getsockname()[1])
         env["SOLY_KAFKA_TOPIC"] = project
+        env["SOLY_TASK_SLOTS"] = "3"
         return Stack(ROOT / ".env.example", project, env=env)
 
 
@@ -108,8 +110,13 @@ def report_failure(error: BaseException) -> int:
 
 def run_pipeline(interrupt_processing: bool) -> int:
     stack = isolated_stack()
-    job_id = None
+    job_id: str | None = None
     result = 0
+
+    def track_job(current: str) -> None:
+        nonlocal job_id
+        job_id = current
+
     print(f"Pipeline project: {stack.project}", flush=True)
     try:
         stack.up()
@@ -137,6 +144,8 @@ def run_pipeline(interrupt_processing: bool) -> int:
         check_run(stack, job_id, stack.topic, rows, diagnoses, 1, isolated=True)
         if interrupt_processing:
             raise StackError("Pipeline succeeded after the deliberate interruption.")
+        cancel_job(stack, job_id)
+        check_energy(stack, f"localhost:{port}", track_job)
         print(
             "Pipeline passed: JSONL → Ingestion → Kafka → Flink → PostgreSQL.",
             flush=True,
