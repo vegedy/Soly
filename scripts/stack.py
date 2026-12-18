@@ -218,30 +218,10 @@ class Stack:
         commit = self.call(
             ["git", "-C", str(ROOT / "processing"), "rev-parse", "HEAD"]
         ).stdout.strip()
-        # Compare content, including staged edits; Windows and WSL share no stat cache.
-        dirty = (
-            self.call(
-                [
-                    "git",
-                    "-C",
-                    str(ROOT / "processing"),
-                    "diff",
-                    "--name-only",
-                    "HEAD",
-                    "--",
-                ]
-            ).stdout
-            + self.call(
-                [
-                    "git",
-                    "-C",
-                    str(ROOT / "processing"),
-                    "ls-files",
-                    "--others",
-                    "--exclude-standard",
-                ]
-            ).stdout
-        )
+        # Check the index independently: unstaged edits could undo a staged change.
+        dirty = self.call(
+            ["git", "-C", str(ROOT / "processing"), "status", "--porcelain"]
+        ).stdout
         if dirty:
             raise StackError(
                 "Processing has local changes. Build from a clean, pinned service checkout."
@@ -253,6 +233,18 @@ class Stack:
             )
         with tempfile.TemporaryDirectory(prefix="soly-stack-build-") as directory:
             iid = Path(directory) / "image-id"
+            # Preserve Git file modes on WSL mounts and exclude ignored local files.
+            context = Path(directory) / "processing"
+            self.call(
+                [
+                    "git",
+                    "-C",
+                    str(ROOT / "processing"),
+                    "checkout-index",
+                    "--all",
+                    f"--prefix={context.as_posix()}/",
+                ]
+            )
             self.call(
                 [
                     self.docker,
@@ -264,7 +256,7 @@ class Stack:
                     str(iid),
                     "--tag",
                     f"{self.project}-processing:local-stack",
-                    str(ROOT / "processing"),
+                    str(context),
                 ],
                 stream=True,
                 timeout=3600,

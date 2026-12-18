@@ -171,6 +171,25 @@ def job_details(stack: Stack, job_id: str, timeout: float = 5) -> dict[str, Any]
         return details
 
 
+def checked_job(stack: Stack, job: str, remaining: float) -> dict[str, Any]:
+    details = job_details(stack, job, min(5, remaining))
+    if details["state"] in UNEXPECTED_STATES:
+        raise StackError(f"Flink job {job} unexpectedly entered {details['state']}.")
+    return details
+
+
+def wait_running(stack: Stack, job: str) -> None:
+    def running(remaining: float) -> bool:
+        details = checked_job(stack, job, remaining)
+        return bool(
+            details["state"] == "RUNNING"
+            and details["vertices"]
+            and all(item["status"] == "RUNNING" for item in details["vertices"])
+        )
+
+    wait_for(running, f"all vertices of Flink job {job} to run", stack.timeout)
+
+
 def submit_job(stack: Stack, topic: str, run: int) -> str:
     output = stack.compose(
         "exec",
@@ -255,9 +274,7 @@ def check_run(
     scope = "" if isolated else f"WHERE source_topic = '{topic}'"
 
     def ready(remaining: float) -> bool:
-        state = job_details(stack, job_id, min(5, remaining))["state"]
-        if state in UNEXPECTED_STATES:
-            raise StackError(f"Flink job {job_id} unexpectedly entered {state}.")
+        state = checked_job(stack, job_id, remaining)["state"]
         sql = f"""
             SELECT json_build_array(source_topic, source_partition, source_offset,
                 schema_version, event_type, encode(installation_id, 'hex'), ts,

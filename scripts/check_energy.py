@@ -14,11 +14,11 @@ from typing import Any
 from urllib.request import urlopen
 
 from scripts.check_transport import (
-    UNEXPECTED_STATES,
     cancel_job,
+    checked_job,
     flink_url,
-    job_details,
     wait_for,
+    wait_running,
     wire,
 )
 from scripts.stack import ROOT, Stack, StackError
@@ -63,7 +63,17 @@ def measurement(**raw: Any) -> dict[str, Any]:
     }
 
 
-def submit(stack: Stack, topic: str, run: int, track_job: Callable[[str], None]) -> str:
+def submit(
+    stack: Stack,
+    topic: str,
+    run: int,
+    track_job: Callable[[str], None],
+    *,
+    evaluation: str = EVALUATION,
+    start: str = at(-10),
+    end: str = at(130),
+    profiles: tuple[str, ...] = ("/tmp/energy-fast.json", "/tmp/energy-slow.json"),
+) -> str:
     output = stack.compose(
         "exec",
         "-T",
@@ -76,17 +86,14 @@ def submit(stack: Stack, topic: str, run: int, track_job: Callable[[str], None])
         "--topic",
         topic,
         "--group-id",
-        f"{topic}-{run}",
+        f"{topic}-energy-{run}",
         "--evaluation-id",
-        EVALUATION,
-        "--profile",
-        "/tmp/energy-fast.json",
-        "--profile",
-        "/tmp/energy-slow.json",
+        evaluation,
+        *(arg for path in profiles for arg in ("--profile", path)),
         "--start",
-        at(-10),
+        start,
         "--end",
-        at(130),
+        end,
         "--idle-timeout-ms",
         "12000",
         timeout=90,
@@ -98,30 +105,22 @@ def submit(stack: Stack, topic: str, run: int, track_job: Callable[[str], None])
     track_job(job)
     print(f"Energy run {run} submitted with JobID {job}", flush=True)
 
-    def running(remaining: float) -> bool:
-        details = checked_job(stack, job, remaining)
-        return bool(details["vertices"]) and all(
-            item["status"] == "RUNNING" for item in details["vertices"]
-        )
-
-    wait_for(running, "energy job vertices to run", stack.timeout)
+    wait_running(stack, job)
     return job
-
-
-def checked_job(stack: Stack, job: str, remaining: float) -> dict[str, Any]:
-    details = job_details(stack, job, min(5, remaining))
-    if details["state"] in UNEXPECTED_STATES:
-        raise StackError(f"Energy job {job} unexpectedly entered {details['state']}.")
-    return details
 
 
 def watermark(stack: Stack, job: str, remaining: float) -> int | None:
     details = checked_job(stack, job, remaining)
     vertex = next(
-        item["id"]
-        for item in details["vertices"]
-        if "Energy UTC windows" in item["name"]
+        (
+            item["id"]
+            for item in details["vertices"]
+            if "Energy UTC windows" in item["name"]
+        ),
+        None,
     )
+    if vertex is None:
+        raise StackError(f"Missing Energy UTC windows operator in Flink job {job}.")
     path = f"/jobs/{job}/vertices/{vertex}/subtasks/metrics?get=currentInputWatermark&agg=min"
     with urlopen(f"{flink_url(stack)}{path}", timeout=min(5, remaining)) as response:
         metrics = json.load(response)
@@ -476,6 +475,16 @@ def check_energy(stack: Stack, broker: str, track_job: Callable[[str], None]) ->
     )
     # Five ten-second grid ticks starting at the replay end, then inspect actual progress.
     send(fast, *(tick(FAST, second) for second in range(130, 171, 10)))
+    # The fast partition may have gone idle while waiting for JDBC. Do not let
+    # the slow partition close its windows before the final measurements arrive.
+    wait_for(
+        lambda remaining: (
+            partition_watermark(stack, job, fast, remaining)
+            == BASE_US // 1000 + 139_999
+        ),
+        "fast partition to process the final measurements and drain ticks",
+        stack.timeout,
+    )
     send(slow, *(tick(SLOW, second) for second in range(130, 171, 10)))
     observe(170)
 

@@ -63,6 +63,7 @@ Unter Windows PowerShell (mit Python 3.12.x):
 | `format` | Schreibt ausdrücklich Ruff-Formatänderungen in Projektdateien. |
 | `check-integration` | Prüft Service-Vertragskopien, Herkunft und gemeinsame Entwicklungsskripte; benötigt initialisierte Submodule und vollständige Hauptrepo-Historie. |
 | `stack-check-pipeline` | Prüft den Datenweg JSONL → Ingestion → Kafka → Flink → PostgreSQL in einem eigenen Docker-Compose-Projekt. [Ablauf und Fehlerprobe](docs/transport-job.md#ende-zu-ende-test) |
+| `stack-check-million` | Startet den [manuellen Lastlauf mit einer Million Messungen](docs/million-measurements.md) und prüft Rohdaten, Watermark und alle sechs Energiekennzahlen je Minute. |
 
 `check` formatiert keine Dateien und legt Tool-Caches/Bytecode nicht im Checkout
 an. Externe Fehlercodes werden weitergegeben. Diese Python-Prüfbefehle
