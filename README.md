@@ -13,6 +13,9 @@ Processing steht in [docs/data-contract.md](docs/data-contract.md).
 Sensorkatalog und ausschließlich synthetische Positiv-/Negativbeispiele.
 Der synthetische JSONL-Replay ist mit der lokalen Kafka-Konfiguration
 reproduzierbar. [Beispiel und Broker-Prüfung](docs/jsonl-replay.md)
+Der [Simulator](simulator/README.md#reproduzierbare-messdaten) erzeugt dafür
+reproduzierbare PV- und Batteriemessungen. Mit `--seed 42 --count 5` entstehen
+acht Snapshots und fünf Änderungen für zwei nachrechenbare Minuten.
 Der [Flink-Transportjob](docs/transport-job.md) prüft den Kafka-Vertrag
 zur Laufzeit und speichert Messungen und Ticks in PostgreSQL.
 Der [Rechenkern](docs/energy-core.md) berechnet Hausleistung und Energie aus
