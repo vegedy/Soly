@@ -1,8 +1,15 @@
 # Energieflüsse selbst prüfen
 
-Wie viel Strom bleibt für den Haushalt, wenn die Batterie aus dem Netz lädt?
-Mit drei simulierten Minuten lässt sich die Rechnung in PostgreSQL nachprüfen.
-Die Demo braucht weder eine PV-Anlage noch einen lokalen SQL-Client.
+**Wie viel des bezogenen Netzstroms verbraucht der Haushalt tatsächlich und
+wie viel davon fließt in den Batteriespeicher?**
+
+Für die Beispielminute haben wir bewusst einen Fall ohne PV-Ertrag gewählt.
+So ist eindeutig, dass der gesamte Ladestrom aus dem Netz kommt. Wer die
+Batterie nur mit überschüssigem Solarstrom laden möchte, kann so eine
+unerwünschte Netzladung erkennen.
+
+In PostgreSQL kannst du die Bilanz für drei simulierte Minuten nachrechnen.
+Dafür brauchst du weder eine PV-Anlage noch einen lokalen SQL-Client.
 
 **[Quickstart](#quickstart) · [Sollwerte](#sollwerte) · [Pipeline und Lasttest](#pipeline-und-lasttest) · [Manueller Weg](manual-demo.md)**
 

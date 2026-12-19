@@ -1,15 +1,17 @@
 # Soly
 
-Eine datenintensive Echtzeit-Datenpipeline zur Analyse einer Photovoltaik-Anlage
-mit Batteriespeichern im privaten Haushalt. Untersucht werden die Beiträge von
-PV-Anlage, Batterien und Stromnetz zur Haushaltsversorgung sowie die Netzladung
-von Batterien.
+Soly analysiert die Energieflüsse in einem Haushalt mit Photovoltaikanlage
+und Batteriespeicher. Die Echtzeit-Datenpipeline berechnet für jede Minute den
+Hausverbrauch, den PV-Ertrag, den Netzbezug, die Einspeisung sowie die
+Lade- und Entladeenergie der Batterie.
 
 ## Eine Energiebilanz ausprobieren
 
-Von 20 Wh Netzbezug gehen in der Beispielminute 10 Wh in die Batterie.
-Was bleibt für den Haushalt? Soly berechnet das Ergebnis aus simulierten
-Messungen und zeigt, ob die Daten für die ganze Minute vorliegen.
+Warum kann der Netzbezug höher sein als der Hausverbrauch? In der dritten
+Minute der Demo erzeugt die PV-Anlage keinen Strom. Der Stromzähler erfasst
+20 Wh Netzbezug. Davon verbraucht der Haushalt 10 Wh, weitere 10 Wh fließen
+in die Batterie. Soly berechnet diese Bilanz aus simulierten Messwerten
+und zeigt, ob sie die gesamte Minute abdecken.
 
 Starte die Demo im [rekursiven Checkout](docs/energy-demo.md#geprüften-stand-laden).
 Du brauchst Git, Python 3.12 mit `venv`, Docker für Linux amd64 und Compose ab 2.24.
