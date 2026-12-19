@@ -14,22 +14,19 @@ from uuid import uuid4
 
 from scripts.check_energy import check_energy
 from scripts.check_transport import (
-    UNEXPECTED_STATES,
     cancel_job,
     check_run,
     flink_url,
-    job_details,
     publish_fixture,
     submit_job,
-    wait_for,
+    wait_running,
 )
 from scripts.stack import ROOT, Stack, StackError
 
 FAILURES = (StackError, subprocess.SubprocessError, OSError, ValueError, KeyError)
 
 
-def ingestion_python() -> Path:
-    ingestion = ROOT / "ingestion"
+def check_services(*services: str) -> None:
     submodules = subprocess.check_output(
         ["git", "submodule", "status", "--recursive"], cwd=ROOT, text=True
     ).splitlines()
@@ -37,12 +34,18 @@ def ingestion_python() -> Path:
         raise StackError(
             "Check out the pinned submodules: git submodule update --init --recursive."
         )
-    if subprocess.check_output(
-        ["git", "status", "--porcelain"], cwd=ingestion, text=True
-    ).strip():
-        raise StackError(
-            "Ingestion has local changes. Use a clean, pinned service checkout."
-        )
+    for service in services:
+        if subprocess.check_output(
+            ["git", "status", "--porcelain"], cwd=ROOT / service, text=True
+        ).strip():
+            raise StackError(
+                f"{service.title()} has local changes. Use a clean, pinned service checkout."
+            )
+
+
+def ingestion_python() -> Path:
+    check_services("ingestion")
+    ingestion = ROOT / "ingestion"
     subprocess.run(
         [sys.executable, str(ingestion / "scripts/dev.py"), "setup"], check=True
     )
@@ -122,20 +125,7 @@ def run_pipeline(interrupt_processing: bool) -> int:
         stack.up()
         stack.sql((ROOT / "docker/transport-events.sql").read_text(encoding="utf-8"))
         job_id = submit_job(stack, stack.topic, 1)
-
-        def running(remaining: float) -> bool:
-            assert job_id is not None
-            details = job_details(stack, job_id, min(5, remaining))
-            state = details["state"]
-            if state in UNEXPECTED_STATES:
-                raise StackError(f"Flink job {job_id} unexpectedly entered {state}.")
-            return bool(
-                state == "RUNNING"
-                and details["vertices"]
-                and all(vertex["status"] == "RUNNING" for vertex in details["vertices"])
-            )
-
-        wait_for(running, f"all vertices of Flink job {job_id} to run", stack.timeout)
+        wait_running(stack, job_id)
         if interrupt_processing:
             print(f"Canceling running Flink job {job_id} before replay.", flush=True)
             cancel_job(stack, job_id)
