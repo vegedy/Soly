@@ -7,14 +7,15 @@
   (SOLY-18); Umgebungen und Ergebnisse im [Prüfprotokoll](docs/development-validation.md).
 - **Lokale Infrastruktur:** SOLY-19 ergänzt den geprüften Compose-Stack;
   [Nachweise vom 19. November 2026](docs/infrastructure-validation.md).
-- **Status:** Historische Auswahl vom 23. Oktober mit inzwischen implementierten Service-Fundamenten abgeglichen. Die Service-READMEs und das SOLY-18-Prüfprotokoll dokumentieren konkrete Testumgebungen und Nachweise. Die Versionsbegründungen beziehen sich auf den Auswahlzeitpunkt; der vollständige fachliche Pipeline-Test steht aus.
+- **Energieauswertung:** Die [Demo vom 19. Dezember 2026](docs/demo-validation.md)
+  belegt den Weg bis PostgreSQL. Die Versionsbegründungen beziehen sich auf
+  den Auswahlzeitpunkt. Abschnitt 7 ordnet die späteren Prüfungen ein.
 
 Maßgebliche Implementierung: [Simulator-README](simulator/README.md),
 [Ingestion-README](ingestion/README.md), [Processing-README](processing/README.md),
 jeweilige `pyproject.toml`, `requirements/`, `Dockerfile` und
 `.github/workflows/ci.yml` sowie die Compose-Konfiguration und Infrastruktur-CI
-im Hauptrepo. Die Auswahlversionen unten werden beibehalten; der lokale
-Infrastrukturstart ist umgesetzt, die fachliche Pipeline bleibt ausstehend.
+im Hauptrepo.
 [CONTRIBUTING.md](CONTRIBUTING.md) beschreibt Einrichtung und Prüfungen.
 Die externen Quellen sind die Referenzen der ursprünglichen Auswahl; sie wurden
 für diesen Repository-Abgleich nicht erneut recherchiert.
@@ -47,8 +48,8 @@ Es gelten folgende Grundsätze:
 | Apache Flink | **2.2.1** | Zentrale Stream-Processing-Laufzeit. Für die Linie 2.2 sind passende Kafka- und JDBC-Connectoren dokumentiert. Diese zusammenpassende Kombination ist der Grund für die Wahl dieser Linie. |
 | PyFlink | **2.2.1** | Python-Paket `apache-flink==2.2.1`. Gleiche Version wie die Flink-Laufzeit, um Abweichungen zwischen Python-API und JVM-Laufzeit zu vermeiden. |
 | Java | **17 LTS** | Von Flink empfohlene JVM-Version. Im Processing-Basisimage per Digest fixiert; README dokumentiert Temurin 17.0.20.1+1 als historischen Laufzeitnachweis. |
-| Apache Kafka | **4.2.2** | Ein lokaler Broker im KRaft-Modus ohne ZooKeeper ist mit SOLY-19 in Compose eingerichtet; fachliches Publishing und Processing folgen separat. |
-| PostgreSQL | **18.6** | Lokaler Datenbankstart und SQL-Infrastrukturprüfung sind mit SOLY-19 eingerichtet; Energieaggregate und fachliche SQL-Views folgen separat. JDBC-Treiber siehe Abschnitt 4. |
+| Apache Kafka | **4.2.2** | Ein lokaler Broker im KRaft-Modus ohne ZooKeeper ist mit SOLY-19 in Compose eingerichtet; die Ingestion sendet Messungen und Ticks an den Broker. |
+| PostgreSQL | **18.6** | Speichert Rohereignisse im Transporttest und die Minutenbilanzen des Energiejobs. JDBC-Treiber siehe Abschnitt 4. |
 
 Die Auswahl von Flink 2.2.1 bedeutet nicht, dass grundsätzlich keine neuere Flink-Version eingesetzt werden könnte. Sie legt eine konkrete Basis fest, für die die benötigten Connector-Versionen recherchiert wurden. Ein Wechsel der Flink-Linie wird als gemeinsame Änderung von Laufzeit, PyFlink und Connectoren bewertet.
 
@@ -74,7 +75,10 @@ Die Endung **`-2.2` ist Bestandteil der Connector-Version** und bezeichnet den B
 
 Die JDBC-Anbindung benötigt neben dem PostgreSQL-Treiber die zur verwendeten API passenden Connector-Module und deren transitiven Abhängigkeiten. Für die modulare JDBC-Variante gehören dazu insbesondere `flink-connector-jdbc-core` und `flink-connector-jdbc-postgres` im festgelegten Versionsstand. Die Auflösung erfolgt bewusst über `processing/connectors/pom.xml`; `dependency-tree.txt` und `jars.lock.json` halten das Ergebnis einschließlich Hashes fest. Der Image-Build lädt nur die gelockten JARs und prüft ihre Hashes. Einzelne kopierte JARs ersetzen diesen Umfang nicht. Für JDBC ist die Table API gewählt; der ältere Python-DataStream-JDBC-Wrapper passt nicht zur modularen Klassenstruktur. Details und Generatorbefehle: [Processing-README](processing/README.md#jvm-abhängigkeiten-und-gewählte-api).
 
-Der PostgreSQL-Sink soll vollständige Fensterergebnisse mittels idempotenter UPSERTs schreiben. Die bereits vorgesehene Kombination aus At-Least-Once-Schreiben und Checkpoint-Recovery bleibt bestehen. Aus der Versionswahl wird keine End-to-End-Exactly-Once-Garantie abgeleitet.
+Der [Energiejob](docs/energy-windows.md#wiederholung-und-prüfung) schreibt per
+JDBC-UPSERT. Der Pipeline-Test prüft wiederholtes Schreiben unter demselben
+Schlüssel. At-Least-Once-Checkpoints sind konfiguriert. Eine erfolgreiche
+Wiederherstellung nach Ausfall und Exactly-Once über alle Dienste bleiben offen.
 
 Quellen:
 
@@ -164,25 +168,15 @@ Quellen:
 
 ## 7. Implementierter Stand und ausstehende Nachweise
 
-Der Repository-Abgleich vom 2. November 2026 umfasst die im Hauptrepo integrierten
-Service-Stände aus SOLY-14 und deren README-, Lock-, Docker- und CI-Dateien.
-Die README-Angaben vom 23. Oktober sind historische Nachweise aus der damaligen
-Umgebung, keine im Rahmen von SOLY-17 erneut ausgeführten Builds:
+Beim Abgleich am 2. November 2026 (SOLY-17) lagen für die drei Service-Stände
+aus SOLY-14 Paket-, Container- und Connectorprüfungen vor. Die folgenden
+Nachweise kamen schrittweise hinzu.
 
-| Bereich | Implementierung / dokumentierter Nachweis | Grenze |
-|---|---|---|
-| Simulator / Ingestion | Python-Basisimage per Digest, Hash-Locks, installierbares Paket und Container-Smoke-Test; Python-Version und Imports dokumentiert | keine Ereignisgenerierung, Adapter oder Broker-Verbindung |
-| Processing | gemeinsames Rollenimage, Python-Quellbuild, PyFlink/Java, Connector-Lock, Klassenlade- und Table-Planungs-Smoke-Test | kein eingereichter fachlicher Job oder Datenbank-Schreibnachweis |
-| Vertrag | zentrale v1-Spezifikation, Schemata/Beispiele, lokale Service-Kopien mit Commit und Hashes, Vertrags-/Herkunftsprüfungen | keine implementierte fachliche Pipeline |
-| Kafka / PostgreSQL / Flink-Cluster | SOLY-19: lokales Compose, Digest-Pins, Healthchecks, Topic-Initialisierung und Infrastruktur-Smoke-Test; Nachweise im Infrastrukturprotokoll | noch kein fachlicher Ende-zu-Ende-Test oder Checkpoint-Recovery-Nachweis |
-
-Noch ausstehend sind insbesondere:
-
-1. Infrastruktur-Nachweise bei Versionsänderungen erneut ausführen; aktuelle Ergebnisse stehen im [Infrastrukturprotokoll](docs/infrastructure-validation.md).
-2. Bekannte Daten über JSONL/Ingestion → Kafka → PyFlink → PostgreSQL verarbeiten.
-3. Erwartete Ergebnisse und idempotenten UPSERT tatsächlich prüfen.
-4. Fachliche Event-Time-/Qualitätsfälle, Wiederherstellung nach Ausfällen,
-   Realdatenvalidierung und Lasttests als eigene Nachweise ausführen.
+| Fragestellung | Beleg | Aussagegrenze |
+| --- | --- | --- |
+| Lassen sich Dienste und Werkzeuge lokal starten? | [Entwicklung](docs/development-validation.md) und [Compose-Stack](docs/infrastructure-validation.md) | Geprüfte Plattformen und Versionen gelten für den jeweiligen Lauf. |
+| Kommen die erwarteten Ergebnisse an? | [Pipeline-Test](docs/transport-job.md#ende-zu-ende-test) und [SQL-Prüfung](docs/demo-validation.md#kleine-auswertung) | Synthetische Messungen, einschließlich Tests zu verspäteten Daten und Teilergebnissen. |
+| Wie groß war der Lastlauf? | [Eine Million Änderungen](docs/demo-validation.md#eine-million-messwertänderungen) | Ein lokaler Durchlauf auf einer Anlage. Latenzverteilung, horizontale Skalierung und Realdatenbetrieb sind offen. |
 
 Die v1-Semantik ist in [docs/data-contract.md](docs/data-contract.md) verbindlich;
 veröffentlichte Artefakte und Service-Kopien samt Herkunftsmanifest sind
@@ -191,13 +185,12 @@ und CI-Ergebnisse jeder Änderung gehören in den jeweiligen PR.
 
 ## 8. Änderungsregel und noch offene Detailentscheidungen
 
-Versionsänderungen erfolgen bewusst und nachvollziehbar. Bei Änderungen an Flink oder PyFlink werden beide gemeinsam aktualisiert und die Connector-Versionen erneut geprüft. Nach Änderungen an Laufzeit- oder Connector-Abhängigkeiten werden die betroffenen Build-/Smoke-Tests erneut ausgeführt; sobald vorhanden, zusätzlich der vollständige Integrationstest. Sicherheits- und Fehlerkorrekturen werden geprüft und nicht allein wegen des ursprünglichen Versionspins ausgeschlossen.
+Versionsänderungen erfolgen bewusst und nachvollziehbar. Bei Änderungen an Flink oder PyFlink werden beide gemeinsam aktualisiert und die Connector-Versionen erneut geprüft. Nach Änderungen an Laufzeit- oder Connector-Abhängigkeiten werden die betroffenen Build-/Smoke-Tests zusammen mit dem Pipeline-Test erneut ausgeführt. Sicherheits- und Fehlerkorrekturen werden geprüft und nicht allein wegen des ursprünglichen Versionspins ausgeschlossen.
 
 Noch nicht durch dieses Dokument festgelegt sind insbesondere:
 
 - Weitere Docker-/Compose- und Plattformstände außerhalb der im Infrastrukturprotokoll geprüften Umgebung.
 - Plattform-Lockstände außerhalb der bisher geprüften Umgebungen.
 - Weitere Bibliotheken, etwa für Home-Assistant-WebSocket-Zugriff und Konfigurationsvalidierung.
-- Die fachliche Sink-Implementierung auf Basis der bereits gewählten JDBC-Table-API und gelockten Abhängigkeiten.
 
 Das Python-Lock-Verfahren, die Service-Basis-Digests, der historische Java-Patchstand und die JDBC-API/Abhängigkeitsauflösung sind inzwischen festgelegt (siehe oben). Die verbleibenden Punkte werden beim weiteren Infrastruktur- und Pipeline-Setup ergänzt. Sie ändern nicht die hier ausgewählten Kernversionen, solange sich bei der praktischen Prüfung kein begründeter Anpassungsbedarf ergibt.

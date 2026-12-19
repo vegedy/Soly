@@ -132,10 +132,9 @@ bestanden 95 Hauptrepo-Tests, je 15 Service-Tests und 9 Integrationsprüfungen.
 Alle drei Container-Smoke-Tests wurden auf linux/amd64 erfolgreich ausgeführt.
 Diese Zahlen gehören zum damaligen Testumfang und ersetzen keine aktuellen Läufe.
 
-Der vorhandene Testumfang prüft Projektwerkzeuge, Verträge, Paketinstallation
-und Laufzeit-Smoke-Tests. Ein fachlicher Durchlauf von Ingestion über Kafka und
-Flink bis PostgreSQL ist noch nicht implementiert. Klassen- und Table-Planungsprüfungen
-sind kein eingereichter Streaming-Job oder Datenbank-Schreibnachweis. macOS wurde
+Der damalige Testumfang umfasste Werkzeuge, Verträge, Paketinstallation und
+Laufzeit-Smoke-Tests. Der später implementierte Weg von Ingestion über Kafka
+und Flink bis PostgreSQL ist [separat belegt](demo-validation.md). macOS wurde
 nicht geprüft.
 
 ## Abschlussintegration vom 19. November 2026

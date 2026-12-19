@@ -1,9 +1,10 @@
 # Lokaler Infrastruktur-Stack
 
-SOLY-19 startet einen einzelnen Kafka-KRaft-Broker/Controller, PostgreSQL sowie
-Flink JobManager und einen TaskManager im Session-Modus. Es laufen noch kein
-Simulator, Ingestion-Service oder fachlicher Flink-Job. Es gibt kein fachliches
-Ergebnismodell und keinen Nachweis für Hochverfügbarkeit oder Checkpoint-Recovery.
+`stack-up` startet einen Kafka-Broker mit KRaft-Controller, PostgreSQL,
+Flink JobManager und TaskManager im Session-Modus. Der Stack bleibt für
+eigene Jobs verfügbar. Für die [manuelle Auswertung](manual-demo.md) legst du
+die Ergebnistabelle an, startest den Energiejob und sendest Messwerte.
+Die [automatische Demo](energy-demo.md) erledigt das in einem eigenen Stack.
 
 ## Voraussetzungen
 

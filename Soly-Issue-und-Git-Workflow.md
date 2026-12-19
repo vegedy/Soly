@@ -187,7 +187,8 @@ v1-Artefakte sind unveränderlich; geänderte Semantik benötigt eine neue Versi
 Einrichtung und Prüfkommandos stehen in [CONTRIBUTING.md](CONTRIBUTING.md) und
 in den Service-READMEs. Das Hauptrepo hat Vertrags- und Herkunfts-CI; Services
 haben Python-CI bei Push/PR und Docker-Smoke-Tests nur bei Push auf `main`.
-Die fachliche Ende-zu-Ende-Pipeline ist noch kein nachgewiesener Bestandteil.
+Die [Pipeline-CI](.github/workflows/pipeline.yml) prüft den Datenweg bis
+PostgreSQL. Das [Prüfprotokoll](docs/demo-validation.md) beschreibt die lokalen Läufe.
 Nur tatsächlich ausgeführte lokale/CI-Prüfungen als erfolgreich dokumentieren.
 
 ## 9. Ergänzende Grundlagen

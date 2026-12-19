@@ -7,20 +7,15 @@ geführt, auch bei Änderungen an einzelnen Services. Das Hauptrepo enthält den
 versionierten [Ereignisvertrag](docs/data-contract.md), Vertragsprüfungen und die
 konkreten Service-Commit-Verweise. Die Services sind eigenständige Repositories:
 
-| Pfad | Repository | Verantwortung (Zielbild) |
+| Pfad | Repository | Verantwortung |
 |---|---|---|
 | `simulator/` | [Soly-Simulator](https://github.com/vegedy/Soly-Simulator) | synthetische Rohmessungen und Replay-Datensätze |
-| `ingestion/` | [Soly-Ingestion](https://github.com/vegedy/Soly-Ingestion) | Live-/Replay-Aufnahme, Validierung, Anlagenzuordnung und Kafka-Publishing einschließlich Ticks |
+| `ingestion/` | [Soly-Ingestion](https://github.com/vegedy/Soly-Ingestion) | JSONL-Replay, Validierung, Anlagenzuordnung und Kafka-Publishing einschließlich Ticks |
 | `processing/` | [Soly-Processing](https://github.com/vegedy/Soly-Processing) | Kafka-Verarbeitung, fachliche Normalisierung, Event-Time-Energieintegration und PostgreSQL-Ergebnisse |
 
-Aktuell bestehen Python-Paketfundamente, Lockdateien, Container-Smoke-Tests, CI
-und Vertragskopien. Der lokale Kafka-/PostgreSQL-/Flink-Stack ist über
-`stack-up`, `stack-status`, `stack-smoke` und `stack-down` in die Hauptrepo-
-Entwicklungsbefehle integriert; nur `stack-reset --yes` löscht Projektdaten.
-Einrichtung und Infrastruktur-CI stehen in der
-[Stack-Anleitung](docs/local-infrastructure.md). Die fachliche Pipeline ist noch
-nicht implementiert.
-[Technologieentscheidungen](Soly-Technologieentscheidungen.md) trennen ausgewählte
+Mit [stack-demo](docs/energy-demo.md) kannst du die Energiebilanz prüfen.
+Für eigene Jobs verwende die [Stack-Anleitung](docs/local-infrastructure.md).
+Die [Technologieentscheidungen](Soly-Technologieentscheidungen.md) trennen ausgewählte
 Versionen, implementierten Stand und ausstehende Nachweise. Der
 [Git-Workflow](Soly-Issue-und-Git-Workflow.md) beschreibt die Namens- und
 Integrationsregeln ausführlich. Die jeweilige AGENTS.md fasst Arbeitsregeln zusammen.
