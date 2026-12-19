@@ -58,3 +58,14 @@ Die Abhängigkeitsprüfung, Ruff und mypy bestanden in beiden Umgebungen.
 Ein Abbruchtest auf dem vorherigen Stand `833e41a` löste nach der Registrierung
 des TaskManagers ein SIGINT aus. Der Quickstart endete mit Code 130.
 Für das Demo-Projekt blieben keine Container, Netzwerke oder Volumes zurück.
+
+
+## Bildnachweis für die Dokumentation
+
+Für SOLY-39 wurde `stack-demo` erneut am Stand `dfb1203` in einem frischen
+lokalen Klon unter WSL2 mit den festgeschriebenen Submodulen ausgeführt.
+Das Ingestion-Wheel und die Docker-Buildschichten kamen aus dem lokalen Cache.
+Die Aufnahmen zeigen die interaktive Ausgabe von [minutes.sql](../sql/minutes.sql)
+mit [drei Minuten](assets/screenshots/minutes.png) und [coverage.sql](../sql/coverage.sql)
+mit [18 vollständigen Detailzeilen](assets/screenshots/coverage.png).
+Der oben dokumentierte Millionenlauf gehört zum ursprünglichen Prüfstand.
