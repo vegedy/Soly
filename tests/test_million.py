@@ -9,6 +9,7 @@ from unittest.mock import Mock
 import pytest
 
 from scripts import check_million as load
+from scripts.simulator_replay import replay
 from scripts.stack import StackError
 
 COUNTS = "1000000|8|1200011|2200019"
@@ -22,7 +23,7 @@ def test_replay_uses_the_simulator_interval_and_drains_without_pacing(
     run = Mock()
     monkeypatch.setattr(subprocess, "run", run)
     stack = Mock(topic="fresh", env={"SOLY_KAFKA_PORT": "9001"})
-    load.replay(stack, Path("python"), Path("test.jsonl"), 900)
+    replay(stack, Path("python"), Path("test.jsonl"), 900, load.END)
     command = run.call_args.args[0]
     assert command[:3] == ["python", "-m", "soly_ingestion.replay"]
     options = dict(zip(command[3::2], command[4::2], strict=True))
@@ -114,7 +115,8 @@ def test_report_measures_only_replay_through_database_verification(
     monkeypatch.setattr(load, "wait_running", Mock())
     submit = Mock(return_value="energy")
     monkeypatch.setattr(load, "submit_energy", submit)
-    monkeypatch.setattr(load, "replay", Mock())
+    publish = Mock()
+    monkeypatch.setattr(load, "replay", publish)
     progress = Mock(return_value=END_MS)
     monkeypatch.setattr(load, "await_results", progress)
     verify = Mock(return_value="verified")
@@ -123,6 +125,7 @@ def test_report_measures_only_replay_through_database_verification(
     monkeypatch.setattr(load, "cleanup", cleanup)
     report = load.run(stack, Path("python"), Path("data"), 7, 600)
     evaluation = submit.call_args.kwargs["evaluation"]
+    publish.assert_called_once_with(stack, Path("python"), Path("data"), 600, load.END)
     progress.assert_called_once_with(stack, "transport", "energy", evaluation, 700)
     verify.assert_called_once_with(stack, evaluation, 7, 700)
     cleanup.assert_called_once_with(stack)

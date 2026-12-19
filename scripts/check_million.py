@@ -1,13 +1,10 @@
 """Verify one million simulator changes through both Flink jobs in a disposable stack."""
 
 import argparse
-import os
 import platform
 import signal
-import subprocess
-import sys
 import time
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 from pathlib import Path
 from random import Random
 from tempfile import TemporaryDirectory
@@ -17,7 +14,6 @@ from scripts.check_energy import submit as submit_energy
 from scripts.check_energy import watermark
 from scripts.check_pipeline import (
     FAILURES,
-    check_services,
     cleanup,
     diagnostics,
     isolated_stack,
@@ -25,101 +21,17 @@ from scripts.check_pipeline import (
     terminate,
 )
 from scripts.check_transport import INSTALLATION, checked_job, submit_job, wait_running
+from scripts.simulator_replay import DRAIN, PROFILE, SNAPSHOTS, START, prepare, replay
 from scripts.stack import ROOT, Stack, StackError
 
 CHANGES = 1_000_000
-SNAPSHOTS = 8
 MINUTES = 1 + CHANGES // 5
-DRAIN = 5
 TICKS = MINUTES * 6 + DRAIN
 EVENTS = CHANGES + SNAPSHOTS + TICKS
 ROWS = MINUTES * 6
-START = datetime(2026, 1, 1, tzinfo=UTC)
 END = START + timedelta(minutes=MINUTES)
 START_US = int(START.timestamp()) * 1_000_000
 END_US = int(END.timestamp()) * 1_000_000
-PROFILE = ROOT / "contracts/v1/examples/sensor-profile.json"
-
-
-def prepare(directory: Path, seed: int) -> tuple[Path, Path]:
-    if sys.version_info[:2] != (3, 12):
-        raise StackError(
-            "Python 3.12.x is required. Set SOLY_PYTHON to its executable path."
-        )
-    check_services("simulator", "ingestion")
-    # Keep a Windows checkout's service environments usable when running in WSL.
-    env = directory / "venv"
-    subprocess.run([sys.executable, "-m", "venv", str(env)], check=True, timeout=120)
-    python = env / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-    subprocess.run(
-        [
-            str(python),
-            "-m",
-            "pip",
-            "install",
-            "--require-hashes",
-            "--only-binary=:all:",
-            "-r",
-            str(ROOT / "ingestion/requirements/runtime.txt"),
-        ],
-        check=True,
-        timeout=300,
-    )
-    data = directory / "million.jsonl"
-    print(
-        f"Generating {CHANGES} changes and {SNAPSHOTS} snapshots (seed={seed}).",
-        flush=True,
-    )
-    subprocess.run(
-        [
-            str(python),
-            "-m",
-            "soly_simulator",
-            "--count",
-            str(CHANGES),
-            "--seed",
-            str(seed),
-            "--output",
-            str(data),
-        ],
-        cwd=ROOT / "simulator/src",
-        check=True,
-        timeout=300,
-    )
-    return python, data
-
-
-def replay(stack: Stack, python: Path, data: Path, timeout: float) -> None:
-    subprocess.run(
-        [
-            str(python),
-            "-m",
-            "soly_ingestion.replay",
-            "--input",
-            str(data),
-            "--profile",
-            str(PROFILE),
-            "--installation-id",
-            INSTALLATION,
-            "--broker",
-            f"localhost:{stack.env['SOLY_KAFKA_PORT']}",
-            "--topic",
-            stack.topic,
-            "--start",
-            START.isoformat(),
-            "--end",
-            END.isoformat(),
-            "--speed",
-            "0",
-            "--drain-ticks",
-            str(DRAIN),
-            "--timeout",
-            "60",
-        ],
-        cwd=ROOT / "ingestion/src",
-        check=True,
-        timeout=timeout,
-    )
 
 
 def await_results(
@@ -248,7 +160,7 @@ def run(stack: Stack, python: Path, data: Path, seed: int, timeout: int) -> str:
         print("Starting unpaced replay.", flush=True)
         started = time.monotonic()
         deadline = started + timeout
-        replay(stack, python, data, timeout)
+        replay(stack, python, data, timeout, END)
         current = await_results(stack, transport, energy, evaluation, deadline)
         proof = verify(stack, evaluation, seed, deadline)
         elapsed = time.monotonic() - started
@@ -283,7 +195,7 @@ def main(arguments: list[str] | None = None) -> int:
     signal.signal(signal.SIGTERM, terminate)
     try:
         with TemporaryDirectory(prefix="soly-million-") as directory:
-            python, data = prepare(Path(directory), args.seed)
+            python, data = prepare(Path(directory), args.seed, CHANGES)
             report = run(isolated_stack(), python, data, args.seed, args.timeout)
         print(report, flush=True)
         return 0

@@ -1,9 +1,33 @@
 # Soly
 
-Eine datenintensive Echtzeit-Datenpipeline zur Analyse einer Photovoltaik-Anlage
-mit Batteriespeichern im privaten Haushalt. Untersucht werden die Beiträge von
-PV-Anlage, Batterien und Stromnetz zur Haushaltsversorgung sowie die Netzladung
-von Batterien.
+Soly analysiert die Energieflüsse in einem Haushalt mit Photovoltaikanlage
+und Batteriespeicher. Die Echtzeit-Datenpipeline berechnet für jede Minute den
+Hausverbrauch, den PV-Ertrag, den Netzbezug, die Einspeisung sowie die
+Lade- und Entladeenergie der Batterie.
+
+## Eine Energiebilanz ausprobieren
+
+In einer simulierten Minute liefert die PV-Anlage 20 Wh und die Batterie
+weitere 20 Wh. Der Haushalt verbraucht 10 Wh, 30 Wh fließen ins Netz.
+In der darauffolgenden Minute ohne PV-Ertrag teilt sich der Netzbezug von
+20 Wh auf den Haushalt und die Batterieladung auf, jeweils 10 Wh.
+Soly berechnet beide Bilanzen und zeigt, ob die Messwerte die gesamte
+jeweilige Minute abdecken.
+
+Starte die Demo im [rekursiven Checkout](docs/energy-demo.md#geprüften-stand-laden).
+Du brauchst Git, Python 3.12 mit `venv`, Docker für Linux amd64 und Compose ab 2.24.
+
+```bash
+./dev.sh stack-demo
+```
+
+In der SQL-Sitzung zeigt `\i /tmp/minutes.sql` die drei Minuten und
+`\i /tmp/coverage.sql` die Datenabdeckung. Mit `\q` beendest du die Sitzung
+und entfernst die temporäre Demo samt Daten.
+
+[Sollwerte und Prüfablauf](docs/energy-demo.md) ·
+[Schritt für Schritt](docs/manual-demo.md) ·
+[Eine Million Messungen](docs/million-measurements.md)
 
 ## Ereignisvertrag v1
 
@@ -62,6 +86,7 @@ Unter Windows PowerShell (mit Python 3.12.x):
 | `check` | `pip check`, pytest, Ruff-Linting, Ruff-Formatprüfung und mypy einschließlich `scripts/`; stoppt beim ersten Fehler. |
 | `format` | Schreibt ausdrücklich Ruff-Formatänderungen in Projektdateien. |
 | `check-integration` | Prüft Service-Vertragskopien, Herkunft und gemeinsame Entwicklungsskripte; benötigt initialisierte Submodule und vollständige Hauptrepo-Historie. |
+| `stack-demo` | Prüft drei Minuten und öffnet eine [interaktive SQL-Sitzung](docs/energy-demo.md) in einem temporären Compose-Projekt. |
 | `stack-check-pipeline` | Prüft den Datenweg JSONL → Ingestion → Kafka → Flink → PostgreSQL in einem eigenen Docker-Compose-Projekt. [Ablauf und Fehlerprobe](docs/transport-job.md#ende-zu-ende-test) |
 | `stack-check-million` | Startet den [manuellen Lastlauf mit einer Million Messungen](docs/million-measurements.md) und prüft Rohdaten, Watermark und alle sechs Energiekennzahlen je Minute. |
 
@@ -152,8 +177,8 @@ Nur `stack-reset --yes` löscht diese ausdrücklich.
 [Anleitung und Konfiguration](docs/local-infrastructure.md) beschreiben frischen
 Checkout, localhost-Adressen, Ports, Bereitschaftsprüfungen, Datenerhalt, Reset
 und Ressourcenbedarf. [Prüfnachweise](docs/infrastructure-validation.md) halten
-die tatsächlich getesteten Umgebungen fest. Der Stack enthält noch keinen
-fachlichen Verarbeitungsjob und keine Anwendungs-Ergebnistabellen.
+die tatsächlich getesteten Umgebungen fest. `stack-up` startet die Infrastruktur.
+Die [manuelle Anleitung](docs/manual-demo.md) ergänzt Tabelle, Energiejob und Replay.
 
 ## Submodules
 

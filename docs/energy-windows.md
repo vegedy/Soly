@@ -5,6 +5,10 @@ und schreibt je Anlage und UTC-Minute sechs Energiemengen nach PostgreSQL.
 Der [Transportjob](transport-job.md) prüft weiterhin die Rohereignisse.
 Die Leistungsbilanz und die Abdeckungsregeln stehen beim [Rechenkern](energy-core.md).
 
+Für eine vollständige Auswertung mit Beispieldaten, SQL und Sollwerten
+siehe [Energieflüsse selbst prüfen](energy-demo.md). Der unten beschriebene
+Jobstart allein sendet noch keine Messungen.
+
 ## Einordnung in die geplante Fensterhierarchie
 
 [SOLY-24](https://github.com/vegedy/Soly/issues/24) integriert zunächst direkt

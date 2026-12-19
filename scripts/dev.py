@@ -209,6 +209,10 @@ def main() -> int:
     if sys.argv[1:2] and sys.argv[1].startswith("stack-"):
         # Direct script execution adds only this repository to the module path.
         sys.path.insert(0, str(ROOT))
+        if sys.argv[1] == "stack-demo":
+            from scripts.energy_demo import main as demo_main
+
+            return demo_main(sys.argv[2:])
         if sys.argv[1] == "stack-check-million":
             from scripts.check_million import main as million_main
 
@@ -225,7 +229,7 @@ def main() -> int:
     commands.append("docker-smoke" if SERVICE else "check-integration")
     parser = argparse.ArgumentParser(description=__doc__)
     # BEGIN SOLY MAIN-ONLY STACK
-    parser.epilog = "Local infrastructure: stack-build, stack-up, stack-status, stack-smoke, stack-down, stack-reset --yes; pipeline: stack-check-pipeline, stack-check-million."
+    parser.epilog = "Local infrastructure: stack-build, stack-up, stack-status, stack-smoke, stack-down, stack-reset --yes; pipeline: stack-demo, stack-check-pipeline, stack-check-million."
     # END SOLY MAIN-ONLY STACK
     parser.add_argument("command", choices=commands)
     parser.add_argument(
