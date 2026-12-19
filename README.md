@@ -79,9 +79,11 @@ Die zweite Abfrage zeigt für jede Kennzahl 60 gültige Sekunden.
 </picture>
 
 Die Ingestion prüft die simulierten Messwerte und sendet sie an Kafka.
-Flink berechnet für jeden Leistungswert, wie lange er gilt. PostgreSQL hält
-die Minutenwerte und ihre Datenqualität für Abfragen bereit. Eine gültige
-Null steht für **0 Wh**. Bei einer Lücke bleibt der Minutenwert `NULL`.
+Flink rechnet bis zur nächsten Änderung mit dem letzten Wert weiter. Deshalb
+kann eine Minute auch ohne neue Meldung vollständig sein. In PostgreSQL
+bedeutet **0 Wh**, dass in dieser Richtung keine Energie floss. Fehlt für
+auch nur einen Teil der Minute ein gültiger Zustand, bleibt der betreffende
+[Minutenwert `NULL`](docs/architecture.md#wann-ist-eine-zahl-belastbar).
 
 Im [dokumentierten Lastlauf](docs/demo-validation.md#eine-million-messwertänderungen)
 verarbeitete Soly **1.000.000 Messwertänderungen** einer simulierten Anlage.

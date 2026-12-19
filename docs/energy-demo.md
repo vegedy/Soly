@@ -113,6 +113,9 @@ hier jeden Anteil zwischen 0 und 5 Wh.
 nach Anlage und Minute. `complete_metrics = 6` bedeutet, dass alle sechs
 Minutenwerte vorliegen. [coverage.sql](../sql/coverage.sql) zeigt hier 18
 Zeilen mit je 60 gültigen Sekunden und leeren Qualitätsgründen.
+`valid_s = 60` beschreibt die Gültigkeit der Zustände über die ganze Minute.
+Auch ohne neue Meldung [gilt der letzte Zustand weiter](architecture.md#wann-ist-eine-zahl-belastbar).
+Ob ein Sensor noch erreichbar ist, zeigt die Abfrage nicht.
 
 <details>
 <summary>Alle 18 Zeilen aus der SQL-Sitzung ansehen</summary>
@@ -126,7 +129,7 @@ Zeilen mit je 60 gültigen Sekunden und leeren Qualitätsgründen.
 | Anzeige | Bedeutung |
 | --- | --- |
 | `energy_wh = 0` | Die ganze Minute ist gültig. In dieser Richtung floss keine Energie. |
-| `energy_wh = NULL` | Es fehlt ein vollständiger Minutenwert. Ein angeschnittenes Fenster zählt ebenfalls als unvollständig. |
+| `energy_wh IS NULL` | Es fehlt ein vollständiger Minutenwert. Ein angeschnittenes Fenster zählt ebenfalls als unvollständig. |
 | `covered_wh` | Energie nur für die gültige Zeit. Ohne gültige Dauer bleibt auch diese Spalte `NULL`. |
 
 Bei Lücken die Spalten `valid_s`, `missing_s`, `invalid_s`, `conflict_s`,

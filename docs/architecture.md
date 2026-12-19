@@ -100,14 +100,24 @@ beschreiben Zähler, Grenzfälle und Konfiguration.
 
 ## Wann ist eine Zahl belastbar?
 
-Eine abgeschlossene Minute kann Lücken enthalten. Für das Haus müssen
-PV-, Netz- und Batteriewerte gleichzeitig gültig sein. Fehlt nur der
-Batteriewert, kann der Netzbezug trotzdem vollständig vorliegen.
+**Gültigkeit und Aktualität sind zwei verschiedene Fragen.** `valid_s` zählt
+die Sekunden, für die alle benötigten Sensorzustände gültig sind. Nach dem
+[Ereignisvertrag v1](data-contract.md) verfallen Werte ohne neue Meldung
+nicht. Bleibt die letzte Hausleistung von 600 W eine weitere Minute bestehen
+und schreitet die Ereigniszeit durch Ticks fort, ergeben sich wieder 10 Wh
+und `valid_s = 60`. Daraus lässt sich weder der Zeitpunkt der letzten Messung
+noch die Erreichbarkeit der Sensoren ablesen.
+
+Für die Hausbilanz müssen PV-, Netz- und Batteriewerte gleichzeitig gültig
+sein. Liegt der erste Batteriewert erst ab Sekunde 30 vor, fehlen dem Haus
+die ersten 30 Sekunden. Bei anschließend 600 W sind nur 5 Wh abgedeckt.
+Der Netzbezug kann trotzdem für die ganze Minute vorliegen.
 
 | Beobachtung | Interpretation |
 | --- | --- |
 | `energy_wh = 0` | Die ganze Minute ist gültig. In dieser Richtung floss keine Energie. |
-| `energy_wh IS NULL`, `covered_wh = 5` | Für die gültige Zeit sind 5 Wh bekannt. Die vollständige Minute bleibt offen. |
+| `energy_wh IS NULL` | Weniger als 60 Sekunden sind gültig. Mögliche Gründe sind fehlende, ungültige oder widersprüchliche Zustände und angeschnittene Fenster. |
+| `valid_s = 30`, `covered_wh = 5` | Die 5 Wh gelten nur für die 30 gültigen Sekunden. Ohne gültige Dauer ist auch `covered_wh` gleich `NULL`. |
 | `conflict_s > 0` | Unterschiedliche Rohzustände für denselben Sensor zum selben Zeitpunkt widersprechen sich. |
 | Eine erwartete Zeile fehlt | Die Abfrage kann dafür keinen Qualitätsgrund liefern. Anzahl und Zeitgrenzen separat prüfen. |
 
