@@ -145,6 +145,15 @@ und prüft den vollständigen Transportweg. Bei Laufzeit-/Lock-/Connectoränderu
 betroffene Images und Smoke-Tests gemäß Service-README prüfen. Für reine
 Dokumentationsänderungen sind keine erneuten Image-Builds erforderlich.
 
+### README-Grafiken aktualisieren
+
+Unter [docs/assets/diagrams](docs/assets/diagrams) gibt es für `export`,
+`import` und `pipeline` jeweils eine animierte SVG-Datei und ein Standbild
+für reduzierte Bewegung. Übernimm Änderungen an Text, Farben und Geometrie
+in beide Dateien. Im Standbild (`-still.svg`) entfallen nur der Stilblock
+`<style id="motion">` und die Pfade mit `class="pulse"`.
+[Der Vergleichstest](tests/test_readme_diagrams.py) läuft bei jedem `check`.
+
 ### Interpreter und Aufrufpfade
 
 Auch andere Arbeitsverzeichnisse und Pfade mit Leerzeichen sind möglich:

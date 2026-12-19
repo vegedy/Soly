@@ -7,6 +7,8 @@
   .gold {fill:#ffd170}
   .mint {fill:#5ce7c7}
   .blue {fill:#8ac7ff}
+</style>
+<style id="motion">
   .pulse {stroke:#fff;stroke-width:3;stroke-dasharray:0 1000}
   @media (prefers-reduced-motion: no-preference) {
     .pulse { stroke-dasharray: 3 21; animation: flow 1.65s linear infinite }
