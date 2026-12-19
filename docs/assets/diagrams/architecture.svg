@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="804" viewBox="0 0 960 804" role="img" aria-labelledby="title description">
+<title id="title">Energiejob der Soly-Demo</title>
+<desc id="description">Auf dem Host laufen Simulator und Ingestion. Kafka, Flink und PostgreSQL laufen in Compose. Der JobManager steuert den TaskManager. Der Energiejob liest direkt aus Kafka und schreibt per JDBC.</desc>
+<style>
+  text {font-family: "Segoe UI", Arial, sans-serif; fill:#f4f9ff}
+  .muted {fill:#b4cadf}
+  .gold {fill:#ffd170}
+  .mint {fill:#5ce7c7}
+  .blue {fill:#8ac7ff}
+  .pulse {stroke:#fff;stroke-width:3;stroke-dasharray:0 1000}
+</style>
+<defs>
+  <linearGradient id="sky" x2="0.8" y2="1">
+    <stop stop-color="#132c46"/><stop offset="1" stop-color="#0b182c"/>
+  </linearGradient>
+  <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1" fill="#6ba6c8" opacity=".16"/>
+  </pattern>
+</defs>
+<rect width="960" height="804" rx="19" fill="url(#sky)"/>
+<rect width="960" height="804" rx="19" fill="url(#grid)"/>
+<text x="32" y="42" text-anchor="start" font-size="17" class="gold" font-weight="700">HOST   /   PYTHON 3.12</text>
+<rect x="32" y="62" width="351" height="114" rx="14" fill="#142c44" stroke="#54718a"/>
+<text x="52" y="96" text-anchor="start" font-size="23" class="gold" font-weight="700">Simulator</text>
+<text x="52" y="128" text-anchor="start" font-size="19" class="" font-weight="500">8 Startwerte · 10 Änderungen</text>
+<text x="52" y="154" text-anchor="start" font-size="18" class="muted" font-weight="500">Seed 42 · Anlage demo_001</text>
+<path d="M383 119H526m-2 -6l9 6-9 6" stroke="#9dc7e7" stroke-width="3" fill="none"/>
+<text x="459" y="104" text-anchor="middle" font-size="18" class="muted" font-weight="500">JSONL</text>
+<rect x="535" y="62" width="393" height="114" rx="14" fill="#142c44" stroke="#54718a"/>
+<text x="555" y="96" text-anchor="start" font-size="23" class="gold" font-weight="700">Ingestion</text>
+<text x="555" y="128" text-anchor="start" font-size="19" class="" font-weight="500">Profil prüfen · Ticks ergänzen</text>
+<text x="555" y="154" text-anchor="start" font-size="18" class="muted" font-weight="500">Kafka-Key = Anlagen-ID</text>
+<rect x="14" y="214" width="932" height="574" rx="18" stroke="#537d9c" stroke-dasharray="6 6" fill="none"/>
+<text x="32" y="249" text-anchor="start" font-size="17" class="blue" font-weight="700">DOCKER COMPOSE   /   LINUX AMD64</text>
+<path d="M732 176V261m-6 -2l6 9 6-9" stroke="#9dc7e7" stroke-width="3" fill="none"/>
+<text x="749" y="243" text-anchor="start" font-size="18" class="muted" font-weight="500">v1-Ereignisse</text>
+<rect x="535" y="270" width="393" height="114" rx="14" fill="#142c44" stroke="#54718a"/>
+<text x="555" y="304" text-anchor="start" font-size="23" class="blue" font-weight="700">Kafka · ein Broker</text>
+<text x="555" y="336" text-anchor="start" font-size="19" class="" font-weight="500">Demo-Topic · eine Partition</text>
+<text x="555" y="362" text-anchor="start" font-size="18" class="muted" font-weight="500">Messungen und Ticks</text>
+<path d="M732 384V466m-6 -2l6 9 6-9" stroke="#9dc7e7" stroke-width="3" fill="none"/>
+<text x="749" y="435" text-anchor="start" font-size="18" class="muted" font-weight="500">Kafka-Quelle</text>
+<rect x="32" y="475" width="351" height="128" rx="14" fill="#142c44" stroke="#54718a"/>
+<text x="52" y="509" text-anchor="start" font-size="23" class="mint" font-weight="700">Flink JobManager</text>
+<text x="52" y="541" text-anchor="start" font-size="19" class="" font-weight="500">Energiejob koordinieren</text>
+<text x="52" y="567" text-anchor="start" font-size="18" class="muted" font-weight="500">Aufgaben an Slots verteilen</text>
+<path d="M383 538H526m-2 -6l9 6-9 6" stroke="#9dc7e7" stroke-width="3" fill="none"/>
+<text x="459" y="523" text-anchor="middle" font-size="18" class="muted" font-weight="500">Steuerung</text>
+<rect x="535" y="475" width="393" height="128" rx="14" fill="#142c44" stroke="#54718a"/>
+<text x="555" y="509" text-anchor="start" font-size="23" class="mint" font-weight="700">Flink TaskManager</text>
+<text x="555" y="541" text-anchor="start" font-size="19" class="" font-weight="500">Watermarks je Partition</text>
+<text x="555" y="567" text-anchor="start" font-size="18" class="muted" font-weight="500">UTC-Minuten je Anlage</text>
+<path d="M732 603V644m-6 -2l6 9 6-9" stroke="#9dc7e7" stroke-width="3" fill="none"/>
+<text x="749" y="633" text-anchor="start" font-size="18" class="muted" font-weight="500">JDBC-UPSERT</text>
+<rect x="535" y="653" width="393" height="114" rx="14" fill="#142c44" stroke="#54718a"/>
+<text x="555" y="687" text-anchor="start" font-size="23" class="blue" font-weight="700">PostgreSQL</text>
+<text x="555" y="719" text-anchor="start" font-size="19" class="" font-weight="500">6 Kennzahlen je Minute</text>
+<text x="555" y="745" text-anchor="start" font-size="18" class="muted" font-weight="500">soly_energy_windows_v1</text>
+<rect x="32" y="653" width="351" height="114" rx="14" fill="#142c44" stroke="#54718a"/>
+<text x="52" y="687" text-anchor="start" font-size="23" class="blue" font-weight="700">psql im DB-Container</text>
+<text x="52" y="719" text-anchor="start" font-size="19" class="" font-weight="500">minutes.sql · coverage.sql</text>
+<text x="52" y="745" text-anchor="start" font-size="18" class="muted" font-weight="500">Bilanz und Datenabdeckung</text>
+<path d="M535 710H390m5 -6l-9 6 9 6" stroke="#9dc7e7" stroke-width="3" fill="none"/>
+<text x="459" y="695" text-anchor="middle" font-size="18" class="muted" font-weight="500">Ergebnisse</text>
+<text x="36" y="313" text-anchor="start" font-size="22" class="" font-weight="700">Zeit im Ereignisstrom</text>
+<text x="36" y="349" text-anchor="start" font-size="20" class="muted" font-weight="500">Ticks treiben die Ereigniszeit voran.</text>
+<text x="36" y="379" text-anchor="start" font-size="20" class="muted" font-weight="500">Die Watermark entscheidet, wann</text>
+<text x="36" y="409" text-anchor="start" font-size="20" class="muted" font-weight="500">Flink eine Minute abschließt.</text>
+
+</svg>
