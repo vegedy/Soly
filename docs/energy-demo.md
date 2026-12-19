@@ -62,6 +62,17 @@ ihre eigenen Container, Volumes und das temporäre Image-Tag. Warte auf
 `Removed isolated Compose project …`. Für mehrere Sitzungen eignet sich
 der [manuelle Weg mit Datenerhalt](manual-demo.md).
 
+### Falls der Start scheitert
+
+- **Submodule fehlen.** Prüfe mit `git submodule status` die drei Einträge.
+  Ein Minuszeichen bedeutet, dass die Initialisierung fehlt. Der
+  [Checkout über HTTPS](#geprüften-stand-laden) funktioniert ohne SSH-Schlüssel.
+- **Docker ist nicht erreichbar.** Prüfe mit `docker info` und
+  `docker compose version` in derselben Shell, in der du die Demo startest.
+- **HTTP-Fehler bei der lokalen Flink-Abfrage.** Wenn ein Proxy gesetzt ist,
+  prüfe, ob `localhost` und `127.0.0.1` in `NO_PROXY` ausgenommen sind.
+  Ein erfolgreicher Download allein bestätigt noch keinen lokalen Zugriff.
+
 ## Sollwerte
 
 Anlage `demo_001`, 1. Januar 2026. Jede Zeile umfasst eine volle UTC-Minute.

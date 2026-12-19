@@ -16,8 +16,14 @@ In diesen zwei simulierten Minuten verbraucht das Haus jeweils **10 Wh**.
 Trotzdem wechselt am Stromzähler die Richtung.
 
 <p align="center">
-  <img src="docs/assets/diagrams/export.svg" width="395" alt="00:01 UTC. 20 Wh Solarstrom und 20 Wh aus der Batterie versorgen das Haus mit 10 Wh. 30 Wh fließen ins Netz.">
-  <img src="docs/assets/diagrams/import.svg" width="395" alt="00:02 UTC. Ohne Solarstrom bezieht das Haus 20 Wh aus dem Netz. Je 10 Wh gehen an Haushalt und Batterie.">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/diagrams/export-still.svg">
+    <img src="docs/assets/diagrams/export.svg" width="395" alt="00:01 UTC. 20 Wh Solarstrom und 20 Wh aus der Batterie versorgen das Haus mit 10 Wh. 30 Wh fließen ins Netz.">
+  </picture>
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/diagrams/import-still.svg">
+    <img src="docs/assets/diagrams/import.svg" width="395" alt="00:02 UTC. Ohne Solarstrom bezieht das Haus 20 Wh aus dem Netz. Je 10 Wh gehen an Haushalt und Batterie.">
+  </picture>
 </p>
 
 **00:01 UTC** · PV-Anlage und Batterie liefern zusammen 40 Wh. Nach dem
@@ -55,18 +61,22 @@ Gib dort die beiden Zeilen einzeln ein.
 
 ![SQL-Ergebnis für demo_001. In allen drei Minuten beträgt der Hausverbrauch 10 Wh und alle sechs Kennzahlen sind vollständig.](docs/assets/screenshots/minutes.png)
 
-Die zweite und dritte Zeile zeigen die beiden Illustrationen. Alle Energiewerte
+Die zweite und dritte Zeile entsprechen den beiden Illustrationen. Alle Energiewerte
 stehen in Wh. `complete_metrics = 6` bedeutet, dass alle sechs Werte vorliegen.
 Die zweite Abfrage zeigt für jede Kennzahl 60 gültige Sekunden.
 **Mit `\q` beendest du die Sitzung und entfernst die temporäre Demo samt Daten.**
 
+[SQL-Ausgabe vergrößern](docs/assets/screenshots/minutes.png) ·
 [Geprüfter Stand und Sollwerte](docs/energy-demo.md) ·
 [Minuten-SQL](sql/minutes.sql) · [Datenabdeckung](sql/coverage.sql) ·
 [Manueller Ablauf mit Datenerhalt](docs/manual-demo.md)
 
 ## Wie entsteht die Bilanz?
 
-![Vom Simulator über Ingestion und Kafka zum Flink-Energiejob und zur SQL-Abfrage in PostgreSQL](docs/assets/diagrams/pipeline.svg)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/diagrams/pipeline-still.svg">
+  <img src="docs/assets/diagrams/pipeline.svg" alt="Vom Simulator über Ingestion und Kafka zum Flink-Energiejob und zur SQL-Abfrage in PostgreSQL">
+</picture>
 
 Die Ingestion prüft die simulierten Messwerte und sendet sie an Kafka.
 Flink berechnet für jeden Leistungswert, wie lange er gilt. PostgreSQL hält
