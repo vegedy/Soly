@@ -1,11 +1,12 @@
 # Energieflüsse selbst prüfen
 
-**Wie viel des bezogenen Netzstroms verbraucht der Haushalt tatsächlich und
-wie viel davon fließt in den Batteriespeicher?**
+Um **00:01 UTC** liefert die PV-Anlage 20 Wh und die Batterie gibt 20 Wh ab.
+Der Haushalt verbraucht 10 Wh. Die übrigen 30 Wh werden ins Netz eingespeist.
 
-Für die Beispielminute haben wir bewusst einen Fall ohne PV-Ertrag gewählt.
-So ist eindeutig, dass der gesamte Ladestrom aus dem Netz kommt. Wer die
-Batterie nur mit überschüssigem Solarstrom laden möchte, kann so eine
+**Wie viel des bezogenen Netzstroms verbraucht der Haushalt tatsächlich und
+wie viel davon fließt in den Batteriespeicher?** Für diesen Prüffall haben wir
+bewusst die Minute um **00:02 UTC** ohne PV-Ertrag gewählt. So ist eindeutig,
+dass der gesamte Ladestrom aus dem Netz kommt. Damit lässt sich auch eine
 unerwünschte Netzladung erkennen.
 
 In PostgreSQL kannst du die Bilanz für drei simulierte Minuten nachrechnen.

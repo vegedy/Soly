@@ -7,11 +7,12 @@ Lade- und Entladeenergie der Batterie.
 
 ## Eine Energiebilanz ausprobieren
 
-Warum kann der Netzbezug höher sein als der Hausverbrauch? In der dritten
-Minute der Demo erzeugt die PV-Anlage keinen Strom. Der Stromzähler erfasst
-20 Wh Netzbezug. Davon verbraucht der Haushalt 10 Wh, weitere 10 Wh fließen
-in die Batterie. Soly berechnet diese Bilanz aus simulierten Messwerten
-und zeigt, ob sie die gesamte Minute abdecken.
+In einer simulierten Minute liefert die PV-Anlage 20 Wh und die Batterie
+weitere 20 Wh. Der Haushalt verbraucht 10 Wh, 30 Wh fließen ins Netz.
+In der darauffolgenden Minute ohne PV-Ertrag teilt sich der Netzbezug von
+20 Wh auf den Haushalt und die Batterieladung auf, jeweils 10 Wh.
+Soly berechnet beide Bilanzen und zeigt, ob die Messwerte die gesamte
+jeweilige Minute abdecken.
 
 Starte die Demo im [rekursiven Checkout](docs/energy-demo.md#geprüften-stand-laden).
 Du brauchst Git, Python 3.12 mit `venv`, Docker für Linux amd64 und Compose ab 2.24.
