@@ -7,6 +7,12 @@ Soly berechnet aus Messwerten von PV-Anlage, Stromnetz und Batteriespeicher
 eine Energiebilanz pro Minute. Du siehst, wie viel Strom dein Haushalt
 verbraucht und ob die Messwerte für eine vollständige Bilanz ausreichen.
 
+Soly verarbeitet zeitgestempelte Messdaten über eine Echtzeit-Datenpipeline.
+Die mitgelieferte Demo verwendet reproduzierbare, synthetische Messwerte.
+Reale Messdaten können über den [JSONL-Replay](docs/jsonl-replay.md#eigene-messdaten-einlesen)
+eingelesen werden. Eine kontinuierliche Live-Anbindung an Home Assistant ist
+als Erweiterung vorgesehen.
+
 [Demo starten](#demo-starten) · [Architektur](docs/architecture.md) ·
 [Millionenlauf](docs/million-measurements.md) · [Mitentwickeln](CONTRIBUTING.md)
 
