@@ -7,12 +7,12 @@
   (SOLY-18); Umgebungen und Ergebnisse im [Prüfprotokoll](docs/development-validation.md).
 - **Lokale Infrastruktur:** SOLY-19 ergänzt den geprüften Compose-Stack;
   [Nachweise vom 19. November 2026](docs/infrastructure-validation.md).
-- **Energieauswertung:** Die [Demo vom 19. Dezember 2026](docs/demo-validation.md)
+- **[Architektur](docs/architecture.md)** und **Energieauswertung:** Die [Demo vom 19. Dezember 2026](docs/demo-validation.md)
   belegt den Weg bis PostgreSQL. Die Versionsbegründungen beziehen sich auf
   den Auswahlzeitpunkt. Abschnitt 7 ordnet die späteren Prüfungen ein.
 
-Maßgebliche Implementierung: [Simulator-README](simulator/README.md),
-[Ingestion-README](ingestion/README.md), [Processing-README](processing/README.md),
+Maßgebliche Implementierung: [Simulator-README](https://github.com/vegedy/Soly-Simulator/blob/bc3e97f461aa82c23deab15ca90b02ae5f373c36/README.md),
+[Ingestion-README](https://github.com/vegedy/Soly-Ingestion/blob/e2e913db19f76ec34c929615a064ba8fbaf1e3d8/README.md), [Processing-README](https://github.com/vegedy/Soly-Processing/blob/8049afbd16673dfa570f1edf6cafa3622ef84390/README.md),
 jeweilige `pyproject.toml`, `requirements/`, `Dockerfile` und
 `.github/workflows/ci.yml` sowie die Compose-Konfiguration und Infrastruktur-CI
 im Hauptrepo.
@@ -73,7 +73,7 @@ Quellen:
 
 Die Endung **`-2.2` ist Bestandteil der Connector-Version** und bezeichnet den Build für die Flink-Linie 2.2. Die Versionsnummern der Connectoren sind unabhängig von der Flink-Versionsnummer. Insbesondere bezeichnet `5.0.0` hier die Connector-Version und nicht die Version des Kafka-Brokers.
 
-Die JDBC-Anbindung benötigt neben dem PostgreSQL-Treiber die zur verwendeten API passenden Connector-Module und deren transitiven Abhängigkeiten. Für die modulare JDBC-Variante gehören dazu insbesondere `flink-connector-jdbc-core` und `flink-connector-jdbc-postgres` im festgelegten Versionsstand. Die Auflösung erfolgt bewusst über `processing/connectors/pom.xml`; `dependency-tree.txt` und `jars.lock.json` halten das Ergebnis einschließlich Hashes fest. Der Image-Build lädt nur die gelockten JARs und prüft ihre Hashes. Einzelne kopierte JARs ersetzen diesen Umfang nicht. Für JDBC ist die Table API gewählt; der ältere Python-DataStream-JDBC-Wrapper passt nicht zur modularen Klassenstruktur. Details und Generatorbefehle: [Processing-README](processing/README.md#jvm-abhängigkeiten-und-gewählte-api).
+Die JDBC-Anbindung benötigt neben dem PostgreSQL-Treiber die zur verwendeten API passenden Connector-Module und deren transitiven Abhängigkeiten. Für die modulare JDBC-Variante gehören dazu insbesondere `flink-connector-jdbc-core` und `flink-connector-jdbc-postgres` im festgelegten Versionsstand. Die Auflösung erfolgt bewusst über `processing/connectors/pom.xml`; `dependency-tree.txt` und `jars.lock.json` halten das Ergebnis einschließlich Hashes fest. Der Image-Build lädt nur die gelockten JARs und prüft ihre Hashes. Einzelne kopierte JARs ersetzen diesen Umfang nicht. Für JDBC ist die Table API gewählt; der ältere Python-DataStream-JDBC-Wrapper passt nicht zur modularen Klassenstruktur. Details und Generatorbefehle: [Processing-README](https://github.com/vegedy/Soly-Processing/blob/8049afbd16673dfa570f1edf6cafa3622ef84390/README.md#jvm-abhängigkeiten-und-gewählte-api).
 
 Der [Energiejob](docs/energy-windows.md#wiederholung-und-prüfung) schreibt per
 JDBC-UPSERT. Der Pipeline-Test prüft wiederholtes Schreiben unter demselben
@@ -102,7 +102,7 @@ Quellen:
 
 Für Simulator und Ingestion dient dieselbe Python-Basis als Ausgangspunkt. Dadurch bleibt die Python-Umgebung über beide Komponenten hinweg konsistent. Die Debian-Bookworm-Slim-Variante begrenzt den Umfang des Basis-Images und verwendet eine glibc-basierte Umgebung.
 
-Das eigene Processing-Image ergänzt die offizielle Flink-Basis um **Python 3.12.15**, **PyFlink 2.2.1**, die Connectoren samt benötigten Abhängigkeiten und die Paket-/Smoke-Test-Artefakte; der fachliche Job folgt separat. Es wird nicht vorausgesetzt, dass das unveränderte Flink-Basis-Image bereits diese Python-Version enthält. Die Installation und Auswahl des Python-Interpreters werden explizit im Build und in der Flink-Konfiguration umgesetzt.
+Das eigene Processing-Image ergänzt die offizielle Flink-Basis um **Python 3.12.15**, **PyFlink 2.2.1**, die Connectoren samt benötigten Abhängigkeiten und die Einstiegspunkte für Transport- und Energiejob. Es wird nicht vorausgesetzt, dass das unveränderte Flink-Basis-Image bereits diese Python-Version enthält. Die Installation und Auswahl des Python-Interpreters werden explizit im Build und in der Flink-Konfiguration umgesetzt.
 
 JobManager und TaskManager verwenden identische Artefakte, damit Python-Pakete und JVM-Connectoren auf beiden Rollen übereinstimmen. Die Java-Version des Kafka-Containers ist Bestandteil seines eigenen Images und muss nicht mit der JVM des Flink-Containers vereinheitlicht werden.
 

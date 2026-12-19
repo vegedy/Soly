@@ -67,7 +67,7 @@ Der Vergleich deckt den lokalen Pfad von JSONL über Ingestion bis zum Lesen
 aus Kafka ab. Der Test erwartet bei Geschwindigkeit 0 und 50 dieselben
 Schlüssel, kanonischen Zeitstempel, Snapshot-Grenzen, Zustandsstrings und
 Ticks. Für weitere Details zu Eingaben, Laufgrenzen und Fehlerausgaben
-siehe [Soly-Ingestion](../ingestion/README.md).
+siehe [Soly-Ingestion](https://github.com/vegedy/Soly-Ingestion/blob/e2e913db19f76ec34c929615a064ba8fbaf1e3d8/README.md).
 
 Am 2. Dezember 2026 bestanden beide Läufe gegen den von Compose
 bereitgestellten Apache Kafka 4.2.2 unter WSL2. Der Ingestion-Client lief

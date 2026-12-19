@@ -47,7 +47,7 @@ können zeitlich auseinanderliegen. Für Erfolg müssen alle Prüfungen bestehen
 | Ergebniszeilen für die Auswertungs-ID | 1.200.006 |
 | Gültige Zeit je Kennzahl und Minute | 60.000.000 µs |
 
-Der [Simulator](../simulator/README.md) startet am 01.01.2026 um 00:00 UTC
+Der [Simulator](https://github.com/vegedy/Soly-Simulator/blob/bc3e97f461aa82c23deab15ca90b02ae5f373c36/README.md) startet am 01.01.2026 um 00:00 UTC
 mit acht Snapshots. Je fünf Änderungen eröffnen eine weitere Minute.
 Das exklusive Ende ist der 19.05.2026 um 21:21 UTC. Der letzte Tick liegt
 40 Sekunden später. Der Lauf liest über die Flink-REST-API das Minimum von
