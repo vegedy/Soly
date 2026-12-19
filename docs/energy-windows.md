@@ -13,8 +13,7 @@ Jobstart allein sendet noch keine Messungen.
 
 [SOLY-24](https://github.com/vegedy/Soly/issues/24) integriert zunächst direkt
 in UTC-Minuten, um Ereigniszeit, Fensterabschluss und PostgreSQL-UPSERTs im
-Stream gemeinsam zu prüfen. Das ist ein Zwischenstand gegenüber der
-Architekturreferenz des Projekts (§§ 2 und 10).
+Stream gemeinsam zu prüfen. Die [Architektur](architecture.md) beschreibt den aktuellen Datenweg.
 
 Im Zielbild integriert der Rechenkern die Messintervalle an halboffenen
 10-Sekunden-Grenzen in UTC. Aus sechs abgeschlossenen 10-Sekunden-Fenstern

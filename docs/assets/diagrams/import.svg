@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="402" viewBox="0 0 500 402" role="img" aria-labelledby="title description">
+<title id="title">Netzbezug</title>
+<desc id="description">20 Wh Netzbezug = 10 Wh Haus + 10 Wh Ladung. Kein PV-Ertrag und keine Entladung.</desc>
+<style>
+  text {font-family: "Segoe UI", Arial, sans-serif; fill:#f4f9ff}
+  .muted {fill:#b4cadf}
+  .gold {fill:#ffd170}
+  .mint {fill:#5ce7c7}
+  .blue {fill:#8ac7ff}
+</style>
+<style id="motion">
+  .pulse {stroke:#fff;stroke-width:3;stroke-dasharray:0 1000}
+  @media (prefers-reduced-motion: no-preference) {
+    .pulse { stroke-dasharray: 3 21; animation: flow 1.65s linear infinite }
+  }
+  @keyframes flow { to { stroke-dashoffset: -48 } }
+</style>
+<defs>
+  <linearGradient id="sky" x2="0.8" y2="1">
+    <stop stop-color="#132c46"/><stop offset="1" stop-color="#0b182c"/>
+  </linearGradient>
+  <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1" fill="#6ba6c8" opacity=".16"/>
+  </pattern>
+</defs>
+<rect width="500" height="402" rx="19" fill="url(#sky)"/>
+<rect width="500" height="402" rx="19" fill="url(#grid)"/>
+<text x="26" y="42" text-anchor="start" font-size="27" class="" font-weight="700">Netzbezug</text>
+<text x="474" y="41" text-anchor="end" font-size="19" class="muted" font-weight="600">00:02 UTC</text>
+<g fill="none" stroke="#7193b3" stroke-width="2.5" stroke-linejoin="round">
+  <path d="M24 64H476" opacity=".45"/>
+  <path d="M144 182L250 106 356 182M159 173V320H341V173" fill="#162f48"/>
+  <path d="M148 190L250 117 352 190" opacity=".5"/>
+  <path d="M211 320v-21h78v21" fill="#244969"/>
+  <path d="M36 320H464" opacity=".6"/>
+  <g stroke="#5ce7c7">
+    <rect x="45" y="215" width="52" height="76" rx="8" fill="#143a44"/>
+    <path d="M62 214v-5h18v5M55 279H87M55 270H87"/>
+    <path d="M73 227l-12 17h10l-3 13 13-18H71z" fill="#5ce7c7" stroke="none"/>
+  </g>
+  <g stroke="#8ac7ff">
+    <path d="M403 293l19-68 7-23 7 23 19 68M397 226H461L429 202zM390 245H468L429 226zM415 251l35 34h-42l35-34M397 226v7m64-7v7m-71 12v8m78-8v8"/>
+  </g>
+</g>
+<g opacity="0.45" stroke="#abc3d7" stroke-width="2" stroke-linejoin="round">
+  <path d="M149 162l76-54h33l-76 54z" fill="#203c51"/>
+  <path d="M168 149h33m-14-14h33m-14-14h33" fill="none"/>
+  <path d="M165 162l76-54" fill="none"/>
+</g>
+<text x="76" y="111" text-anchor="middle" font-size="18" class="muted" font-weight="500">PV-Anlage</text>
+<text x="76" y="141" text-anchor="middle" font-size="25" class="muted" font-weight="700">0 Wh</text>
+<text x="71" y="347" text-anchor="middle" font-size="18" class="muted" font-weight="500">Laden</text>
+<text x="71" y="377" text-anchor="middle" font-size="23" class="mint" font-weight="700">10 Wh</text>
+<text x="429" y="347" text-anchor="middle" font-size="18" class="muted" font-weight="500">Bezug</text>
+<text x="429" y="377" text-anchor="middle" font-size="23" class="blue" font-weight="700">20 Wh</text>
+<text x="250" y="347" text-anchor="middle" font-size="18" class="muted" font-weight="500">Hausverbrauch</text>
+<text x="250" y="377" text-anchor="middle" font-size="23" class="" font-weight="700">10 Wh</text>
+<g transform="translate(231 230) rotate(180)" fill="#5ce7c7" stroke="#5ce7c7" stroke-linecap="round">
+  <path d="M0 0H117.0" stroke-width="4"/>
+  <path d="M0 0H116.0" class="pulse"/>
+  <path d="M126.0 0l-12 -7v14z"/>
+</g>
+<g transform="translate(391 230) rotate(180)" fill="#8ac7ff" stroke="#8ac7ff" stroke-linecap="round">
+  <path d="M0 0H113.0" stroke-width="4"/>
+  <path d="M0 0H112.0" class="pulse"/>
+  <path d="M122.0 0l-12 -7v14z"/>
+</g>
+<g transform="translate(250 249) rotate(90)" fill="#b4cadf" stroke="#b4cadf" stroke-linecap="round">
+  <path d="M0 0H32.0" stroke-width="4"/>
+  <path d="M0 0H31.0" class="pulse"/>
+  <path d="M41.0 0l-12 -7v14z"/>
+</g>
+<circle cx="250" cy="230" r="11" fill="#17344f" stroke="#fff" stroke-width="2"/>
+<circle cx="250" cy="230" r="4" fill="white"/>
+</svg>

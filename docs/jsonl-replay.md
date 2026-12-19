@@ -1,4 +1,28 @@
-# Synthetischer JSONL-Replay zu Kafka
+# JSONL-Replay zu Kafka
+
+## Eigene Messdaten einlesen
+
+Für aufgezeichnete Messwerte brauchst du eine JSONL-Datei im
+[v1-Eingabeformat](data-contract.md#raw-measurements). Jede Zeile enthält
+einen Sensor, seinen Zustand als Zeichenkette und den Messzeitpunkt.
+Passe den folgenden Beispielaufruf an deine Aufzeichnung an.
+
+- Gib mit `--input` die Datei und mit `--start` und `--end` den Zeitraum an.
+  Der Endzeitpunkt selbst gehört schon zum nächsten Zeitraum.
+- Ordne die Sensoren über `--profile` den Rollen deiner Anlage zu.
+  Die Anlagenkennung im [Profil](../contracts/v1/examples/sensor-profile.json)
+  muss mit `--installation-id` übereinstimmen.
+- Bei Zeilen mit nur `entity_id`, `state` und `ts` brauchst du `--metadata`.
+  Die Datei kennzeichnet die Zeilennummern der Startwerte. Enthält jede
+  Zeile bereits `measurement_kind`, entfällt diese Option.
+
+Das Beispiel endet bei Kafka. Für eine Bilanz in PostgreSQL folge dem
+[manuellen Ablauf](manual-demo.md#3-energiejob-starten-und-ereignisse-senden)
+und verwende für Energiejob und Replay dasselbe Profil, Topic und Zeitfenster.
+Nutze für eigene Daten ein separates Topic und halte private Dateien aus
+dem Repository heraus.
+
+## Synthetisches Beispiel
 
 Aus dem Hauptrepo startet der folgende Aufruf nur Kafka auf einem separaten
 lokalen Port. Er verwendet ein eigenes Compose-Projekt mit eigenen Volumes.
@@ -67,7 +91,7 @@ Der Vergleich deckt den lokalen Pfad von JSONL über Ingestion bis zum Lesen
 aus Kafka ab. Der Test erwartet bei Geschwindigkeit 0 und 50 dieselben
 Schlüssel, kanonischen Zeitstempel, Snapshot-Grenzen, Zustandsstrings und
 Ticks. Für weitere Details zu Eingaben, Laufgrenzen und Fehlerausgaben
-siehe [Soly-Ingestion](../ingestion/README.md).
+siehe [Soly-Ingestion](https://github.com/vegedy/Soly-Ingestion/blob/e2e913db19f76ec34c929615a064ba8fbaf1e3d8/README.md).
 
 Am 2. Dezember 2026 bestanden beide Läufe gegen den von Compose
 bereitgestellten Apache Kafka 4.2.2 unter WSL2. Der Ingestion-Client lief
