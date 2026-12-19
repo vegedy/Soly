@@ -127,6 +127,28 @@ identifiziert ein Ergebnis über Auswertung, Anlage, Minutenbeginn und Kennzahl.
 Ein JDBC-UPSERT aktualisiert eine vorhandene Zeile mit demselben Schlüssel.
 Für einen anderen Versuch eine neue Auswertungs-ID wählen.
 
+## Warum diese Architektur?
+
+Für die drei Demominuten würde ein Python-Skript genügen, das die Datei
+sortiert, die Leistungen integriert und eine CSV-Datei schreibt. Soly soll
+auch dann Minuten abschließen können, wenn der Datenstrom weiterläuft.
+Beim [Millionenlauf](../scripts/check_million.py) lesen außerdem zwei Jobs
+dieselben Ereignisse unabhängig voneinander.
+
+| Entscheidung | Nutzen für Soly | Aufwand gegenüber der einfacheren Lösung |
+| --- | --- | --- |
+| Kafka statt direkter Übergabe an den Energiejob | Der Transportjob kann die Rohereignisse zur Kontrolle lesen, während der Energiejob die Bilanz berechnet. Beide Leser haben eigene Lesepositionen. | Der Broker braucht Speicher. Für jedes Topic sind Partitionierung und Aufbewahrung zu planen. |
+| Flink statt eines Python-Skripts über die gesamte Datei | Flink hält den Zustand je Anlage und schließt Minuten anhand der Watermark ab. So kann Soly verspätete Meldungen bis zum Fensterschluss einordnen. | JobManager und TaskManager brauchen zusätzliche Ressourcen. Eine höhere Toleranz für verspätete Meldungen verzögert den Abschluss. |
+| PostgreSQL statt CSV-Dateien | Die [SQL-Abfrage](../sql/coverage.sql) zeigt Energie und Datenqualität je Kennzahl. Bei einer Wiederholung aktualisiert der Job vorhandene Zeilen per UPSERT. | Der Datenbankdienst braucht ein Schema, persistenten Speicher und einen passenden JDBC-Treiber. |
+| Docker Compose statt einzelner lokaler Installationen | Dieselbe Konfiguration startet die Dienste für den lokalen Versuch und die CI. Eigene Projekte trennen die Daten der Testläufe. | Der erste Build lädt große Images. Der lokale Aufbau bleibt an einen Docker-Host gebunden. |
+
+Die [Technologieentscheidungen](../Soly-Technologieentscheidungen.md) erklären
+die Auswahl der Versionen, Image-Digests und Connectoren. In der Demo laufen
+Simulator und Ingestion als Python-Prozesse auf dem Host. Beide Flink-Rollen
+verwenden dasselbe Processing-Image, damit Python, Java und Connectoren
+zusammenpassen. Für die Wiederholung sind auch die
+[fixierten Service-Commits](energy-demo.md#geprüften-stand-laden) wichtig.
+
 ## Betrieb und Grenzen
 
 | Eigenschaft | Umsetzung und Grenze |
@@ -137,13 +159,6 @@ Für einen anderen Versuch eine neue Auswertungs-ID wählen.
 | Governance | [Vertrag v1](data-contract.md), Sensorprofil und Auswertungs-ID machen die Bedeutung der Werte nachvollziehbar. Für Wiederholungen auch Eingaben, Parameter und Commit festhalten. Die ID allein beschreibt die Eingaben nicht. |
 | Datenschutz | Die Beispiele enthalten synthetische Zustände. Reale Verbrauchsverläufe könnten Anwesenheit erkennen lassen. Vor einem Einsatz mit Haushaltsdaten wären Zugriff, Aufbewahrung und Löschung zu regeln. |
 | Datensicherheit | Der [lokale Stack](local-infrastructure.md) bindet Host-Ports an 127.0.0.1. Kafka nutzt PLAINTEXT, die Beispielzugänge sind öffentlich. Für einen netzübergreifenden Betrieb fehlen unter anderem Transportverschlüsselung, Zugriffskontrollen und eine sichere Verwaltung der Zugangsdaten. |
-
-Die [Technologieentscheidungen](../Soly-Technologieentscheidungen.md) erklären
-Versionen, Image-Digests und Connectoren. In der Demo laufen Simulator und
-Ingestion als Python-Prozesse auf dem Host. Docker Compose stellt die externen
-Dienste bereit. Die beiden Flink-Rollen verwenden dasselbe Processing-Image,
-damit Python, Java und Connectoren zusammenpassen. Für die Wiederholung sind
-auch die [fixierten Service-Commits](energy-demo.md#geprüften-stand-laden) wichtig.
 
 ## Was die Tests belegen
 

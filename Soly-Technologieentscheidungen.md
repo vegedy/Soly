@@ -42,6 +42,10 @@ Es gelten folgende Grundsätze:
 
 ## 3. Laufzeiten und Infrastruktur
 
+Die [Architekturdokumentation](docs/architecture.md#warum-diese-architektur)
+vergleicht den Nutzen und den Betriebsaufwand der Komponenten mit einfacheren
+Alternativen. Hier geht es um die Kompatibilität der gewählten Versionen.
+
 | Komponente | Entscheidung | Einsatz und Begründung |
 |---|---|---|
 | Python | **3.12.15** in CI und Containern; lokal **3.12.x** | Einheitliche Versionslinie für Simulator, Ingestion und Processing. Lokale Patchstände werden durch Einstiegsskripte und Paketmetadaten zugelassen; CI und Container behalten den exakten Pin. |
