@@ -33,7 +33,7 @@ jobs:
 
           check_cleanup() {
             local project containers networks volumes images
-            project=$(sed -n 's/^Pipeline project: //p' "$1")
+            project=$(sed -nE 's/^(Pipeline project|Temporary demo project): //p' "$1")
             [[ "$project" =~ ^soly-pipeline-[0-9a-f]{32}$ ]]
             grep -Fx "Removed isolated Compose project $project." "$1"
             local label="label=com.docker.compose.project=$project"
@@ -62,6 +62,13 @@ jobs:
             "$logs/interruption.log"
           grep -F 'Diagnostics for ' "$logs/interruption.log"
           check_cleanup "$logs/interruption.log"
+
+          printf '%s\n' '\i /tmp/minutes.sql' '\i /tmp/coverage.sql' '\q' \
+            | ./dev.sh stack-demo 2>&1 | tee "$logs/demo.log"
+          grep -Fx 'Verified 18 complete values for demo_001 on 2026-01-01 UTC.' "$logs/demo.log"
+          grep -Fx '(3 rows)' "$logs/demo.log"
+          grep -Fx '(18 rows)' "$logs/demo.log"
+          check_cleanup "$logs/demo.log"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:

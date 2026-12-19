@@ -159,6 +159,8 @@ class Stack:
             command,
             cwd=ROOT,
             env=self.env,
+            # Compose helpers must not consume input reserved for the demo's psql.
+            stdin=subprocess.DEVNULL if input_text is None else None,
             input=input_text,
             text=True,
             encoding="utf-8",
