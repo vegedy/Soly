@@ -7,20 +7,15 @@ geführt, auch bei Änderungen an einzelnen Services. Das Hauptrepo enthält den
 versionierten [Ereignisvertrag](docs/data-contract.md), Vertragsprüfungen und die
 konkreten Service-Commit-Verweise. Die Services sind eigenständige Repositories:
 
-| Pfad | Repository | Verantwortung (Zielbild) |
+| Pfad | Repository | Verantwortung |
 |---|---|---|
 | `simulator/` | [Soly-Simulator](https://github.com/vegedy/Soly-Simulator) | synthetische Rohmessungen und Replay-Datensätze |
-| `ingestion/` | [Soly-Ingestion](https://github.com/vegedy/Soly-Ingestion) | Live-/Replay-Aufnahme, Validierung, Anlagenzuordnung und Kafka-Publishing einschließlich Ticks |
+| `ingestion/` | [Soly-Ingestion](https://github.com/vegedy/Soly-Ingestion) | JSONL-Replay, Validierung, Anlagenzuordnung und Kafka-Publishing einschließlich Ticks |
 | `processing/` | [Soly-Processing](https://github.com/vegedy/Soly-Processing) | Kafka-Verarbeitung, fachliche Normalisierung, Event-Time-Energieintegration und PostgreSQL-Ergebnisse |
 
-Aktuell bestehen Python-Paketfundamente, Lockdateien, Container-Smoke-Tests, CI
-und Vertragskopien. Der lokale Kafka-/PostgreSQL-/Flink-Stack ist über
-`stack-up`, `stack-status`, `stack-smoke` und `stack-down` in die Hauptrepo-
-Entwicklungsbefehle integriert; nur `stack-reset --yes` löscht Projektdaten.
-Einrichtung und Infrastruktur-CI stehen in der
-[Stack-Anleitung](docs/local-infrastructure.md). Die fachliche Pipeline ist noch
-nicht implementiert.
-[Technologieentscheidungen](Soly-Technologieentscheidungen.md) trennen ausgewählte
+Mit [stack-demo](docs/energy-demo.md) kannst du die Energiebilanz prüfen.
+Für eigene Jobs verwende die [Stack-Anleitung](docs/local-infrastructure.md).
+Die [Technologieentscheidungen](Soly-Technologieentscheidungen.md) trennen ausgewählte
 Versionen, implementierten Stand und ausstehende Nachweise. Der
 [Git-Workflow](Soly-Issue-und-Git-Workflow.md) beschreibt die Namens- und
 Integrationsregeln ausführlich. Die jeweilige AGENTS.md fasst Arbeitsregeln zusammen.
@@ -107,18 +102,28 @@ Aufrufverzeichnis. Unter Unix im Hauptrepo:
 ./dev.sh check-integration
 ```
 
-PowerShell: `.\dev.ps1 setup`, `.\dev.ps1 check` und
-`.\dev.ps1 check-integration`. `format` ist die ausdrücklich schreibende Aktion.
-Interpreterwahl, Pfade mit Leerzeichen, Richtlinienhinweise und der direkte
-Python-Einstieg sind in der [README](README.md#entwicklungsbefehle) beschrieben.
+Unter Windows PowerShell 5.1 oder 7:
+
+```powershell
+.\dev.ps1 setup
+.\dev.ps1 check
+.\dev.ps1 check-integration
+```
+
+`setup` erstellt oder verwendet die lokale `.venv` und installiert die
+Hash-Locks. `check` prüft ohne Änderungen an den Quellen. Nur `format`
+schreibt Formatänderungen. Die gesonderten Stack-Befehle stehen in der
+[Infrastrukturanleitung](docs/local-infrastructure.md), der
+[Demo](docs/energy-demo.md) und beim [Millionenlauf](docs/million-measurements.md).
+
 Das Hauptrepo installiert kein eigenes Paket. `check-integration` benötigt alle
 drei initialisierten Submodule und die vollständige Hauptrepo-Historie;
 kein Entwicklungsbefehl aktualisiert Submodule automatisch.
 
 Jeder Service besitzt dieselben eigenständig nutzbaren Einstiege mit
 `setup`, `check`, `format` und zusätzlich `docker-smoke`. Details:
-[Simulator](simulator/README.md), [Ingestion](ingestion/README.md),
-[Processing](processing/README.md). Processing benötigt Linux x86_64 mit Java 17
+[Simulator](https://github.com/vegedy/Soly-Simulator/blob/bc3e97f461aa82c23deab15ca90b02ae5f373c36/README.md), [Ingestion](https://github.com/vegedy/Soly-Ingestion/blob/e2e913db19f76ec34c929615a064ba8fbaf1e3d8/README.md),
+[Processing](https://github.com/vegedy/Soly-Processing/blob/8049afbd16673dfa570f1edf6cafa3622ef84390/README.md). Processing benötigt Linux x86_64 mit Java 17
 und `JAVA_HOME`; unter Windows WSL2 oder Linux-Container verwenden. Native
 Windows-/macOS-Unterstützung für Processing wird nicht angeboten. Sein `setup`
 installiert den Build-Lock zuerst als Wheels, dann den Dev-Lock mit
@@ -139,6 +144,60 @@ erfolgreichen Python-Prüfungen. Für den integrierten Stand baut der separate
 und prüft den vollständigen Transportweg. Bei Laufzeit-/Lock-/Connectoränderungen zusätzlich
 betroffene Images und Smoke-Tests gemäß Service-README prüfen. Für reine
 Dokumentationsänderungen sind keine erneuten Image-Builds erforderlich.
+
+### README-Grafiken aktualisieren
+
+Unter [docs/assets/diagrams](docs/assets/diagrams) gibt es für `export`,
+`import` und `pipeline` jeweils eine animierte SVG-Datei und ein Standbild
+für reduzierte Bewegung. Übernimm Änderungen an Text, Farben und Geometrie
+in beide Dateien. Im Standbild (`-still.svg`) entfallen nur der Stilblock
+`<style id="motion">` und die Pfade mit `class="pulse"`.
+[Der Vergleichstest](tests/test_readme_diagrams.py) läuft bei jedem `check`.
+
+### Interpreter und Aufrufpfade
+
+Auch andere Arbeitsverzeichnisse und Pfade mit Leerzeichen sind möglich:
+
+```bash
+"/pfad mit Leerzeichen/Soly/dev.sh" check
+```
+
+```powershell
+& 'C:\Projekte mit Leerzeichen\Soly\dev.ps1' check
+```
+
+Interpreterwahl: `SOLY_PYTHON` (ein vollständiger Dateipfad, keine zusätzlichen
+Argumente), vorhandene `.venv`, dann `python3.12`/`python3`/`python` unter Unix;
+PowerShell versucht vor den Python-Befehlen zusätzlich `py -3.12`. Eine ungeeignete
+Python-Version oder unvollständige `.venv` führt zu einem Hinweis, nicht zum
+Löschen/Ersetzen. Bei Bedarf die vorhandene Umgebung zuerst selbst prüfen und
+beiseitelegen. Einen bestimmten Interpreter auswählen:
+
+```bash
+SOLY_PYTHON='/pfad zu Python/bin/python3.12' ./dev.sh setup
+```
+
+```powershell
+$env:SOLY_PYTHON = 'C:\Pfad zu Python\python.exe'
+.\dev.ps1 setup
+```
+
+
+Falls die lokale PowerShell-Richtlinie Skripte sperrt, die geltende Richtlinie
+prüfen oder den Python-Einstieg direkt aufrufen; die Skripte ändern keine
+Sicherheitseinstellungen und verwenden keinen Execution-Policy-Bypass:
+
+```powershell
+py -3.12 scripts/dev.py setup
+& .\.venv\Scripts\python.exe scripts/dev.py check
+```
+
+Die CI nutzt `setup --use-current-python` und `check --use-current-python` mit dem
+bereits durch Actions eingerichteten Python. Lokal erlaubt `setup` diese Option
+nur in einer virtuellen Umgebung; außerhalb davon ist sie ausschließlich mit
+`CI=true` vorgesehen. Normalerweise ohne diese Option arbeiten. Die Skripte und
+Textdateien verwenden festgelegte Zeilenenden; Vertragsartefakte behalten über
+`.gitattributes` ihre exakten Bytes.
 
 ## Verträge und bewusste Aktualisierungen
 

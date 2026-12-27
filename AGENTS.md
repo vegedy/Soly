@@ -29,6 +29,8 @@
 - Der lokale Infrastruktur-Stack steht in `compose.yml`; Anleitung und tatsächliche
   Nachweise unter `docs/local-infrastructure.md` und `docs/infrastructure-validation.md`.
   `stack-up`/`stack-smoke` benötigen Docker mit Linux amd64 und Compose, keine `.venv`.
-  `stack-down` erhält Daten; ausschließlich `stack-reset --yes` entfernt Projektvolumes.
+  Beim dauerhaften Stack erhält `stack-down` die Daten. Nur `stack-reset --yes`
+  entfernt dessen Volumes. `stack-demo`, `stack-check-pipeline` und
+  `stack-check-million` räumen ihre eigenen temporären Projekte samt Volumes auf.
   Die markierten `SOLY MAIN-ONLY STACK`-Blöcke sind Hauptrepo-Erweiterungen;
   der gemeinsame Rest der Entwicklungswerkzeuge bleibt bytegleich mit den Services.

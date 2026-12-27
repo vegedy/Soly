@@ -100,5 +100,7 @@ die versionierten Bytes wurden wiederhergestellt. Der frische Linux-Checkout
 benötigte diese Korrektur nicht. Service-Commits, Vertragsartefakte, Locks und
 Image-Pins blieben unverändert.
 
-Noch nicht geprüft sind eine fachliche Pipeline, Datenbank-Ergebnissemantik,
+Außerhalb dieser Infrastrukturprüfung lagen eine fachliche Pipeline, Datenbank-Ergebnissemantik,
 Checkpoint-Recovery, produktive Hochverfügbarkeit und andere CPU-Architekturen.
+
+Der spätere [Demolauf](demo-validation.md) prüfte die Pipeline und die SQL-Ergebnisse.

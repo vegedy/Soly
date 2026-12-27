@@ -1,9 +1,10 @@
 # Lokaler Infrastruktur-Stack
 
-SOLY-19 startet einen einzelnen Kafka-KRaft-Broker/Controller, PostgreSQL sowie
-Flink JobManager und einen TaskManager im Session-Modus. Es laufen noch kein
-Simulator, Ingestion-Service oder fachlicher Flink-Job. Es gibt kein fachliches
-Ergebnismodell und keinen Nachweis für Hochverfügbarkeit oder Checkpoint-Recovery.
+`stack-up` startet einen Kafka-Broker mit KRaft-Controller, PostgreSQL,
+Flink JobManager und TaskManager im Session-Modus. Der Stack bleibt für
+eigene Jobs verfügbar. Für die [manuelle Auswertung](manual-demo.md) legst du
+die Ergebnistabelle an, startest den Energiejob und sendest Messwerte.
+Die [automatische Demo](energy-demo.md) erledigt das in einem eigenen Stack.
 
 ## Voraussetzungen
 
@@ -59,14 +60,22 @@ Processing muss sauber sein und dem im Hauptrepo gespeicherten Commit entspreche
 die Befehle aktualisieren keine Submodule. Bei fehlenden Submodulen zuerst
 `git submodule update --init --recursive` ausführen.
 
-Alle Stack-Befehle akzeptieren `--env-file PATH` und `--project-name NAME`.
-Ohne `--env-file` wird die `.env` im Hauptrepo verwendet, auch bei einem Aufruf
-aus einem anderen Verzeichnis. Ein ausdrücklich übergebener relativer Dateipfad
-bezieht sich auf das aktuelle Verzeichnis. Beispiel ohne lokale Konfigurationskopie:
+## Welches Compose-Projekt wird verwendet?
+
+| Befehle | Konfiguration und Daten |
+| --- | --- |
+| `stack-build`, `stack-up`, `stack-status`, `stack-smoke`, `stack-down`, `stack-reset` | Akzeptieren `--env-file PATH` und `--project-name NAME`. Die Daten bleiben bei `stack-down` erhalten. |
+| [`stack-demo`](energy-demo.md), [`stack-check-pipeline`](transport-job.md#ende-zu-ende-test), [`stack-check-million`](million-measurements.md) | Akzeptieren keine der beiden Optionen. Jeder Lauf erstellt ein eigenes temporäres Projekt und entfernt es zum Schluss samt Volumes. |
+
+Verwende für alle Befehle am selben dauerhaften Stack dieselbe Env-Datei
+und denselben Projektnamen. Das gilt auch beim Stoppen und beim Reset.
+Ohne `--env-file` liest der dauerhafte Stack die `.env` im Hauptrepo, auch bei
+einem Aufruf aus einem anderen Verzeichnis. Relative Dateipfade beziehen sich
+auf das aktuelle Verzeichnis. So startest du mit der Beispieldatei direkt.
 
 ```bash
 "/pfad mit Leerzeichen/Soly/dev.sh" stack-up \
-  --env-file "/pfad mit Leerzeichen/Soly/.env.example" --project-name soly-demo
+  --env-file "/pfad mit Leerzeichen/Soly/.env.example" --project-name soly-lokal
 ```
 
 Unter PowerShell denselben Aufruf mit `& 'C:\Pfad mit Leerzeichen\Soly\dev.ps1'`

@@ -105,7 +105,7 @@ Ingestion-Umgebung ein, baut das Processing-Image lokal und wartet auf die
 Compose-Dienste, den registrierten TaskManager und laufende Job-Vertices.
 
 Die Eingabe stammt aus dem synthetischen
-[`ingestion/examples/replay/events.jsonl`](../ingestion/examples/replay/events.jsonl)
+[`ingestion/examples/replay/events.jsonl`](https://github.com/vegedy/Soly-Ingestion/blob/e2e913db19f76ec34c929615a064ba8fbaf1e3d8/examples/replay/events.jsonl)
 mit dessen Metadata-Sidecar und v1-Sensorprofil. Die Sollsequenz in
 [`scripts/check_transport.py`](../scripts/check_transport.py) enthält sieben
 Ereignisse. Darunter sind ein Snapshot mit `ts = 2026-10-06T10:59:57.918502Z`

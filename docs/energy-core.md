@@ -2,7 +2,7 @@
 
 Das Processing-Modul `soly_processing.energy` verarbeitet Messungen nach dem
 [Ereignisvertrag v1](data-contract.md). Aufruf und Python-Schnittstelle stehen
-in der [Processing-Anleitung des integrierten Commits](https://github.com/vegedy/Soly-Processing/blob/270728eb0ee9ab1a9a703095c25d737bfe725978/README.md#rechenkern-verwenden).
+in der [Processing-Anleitung des integrierten Commits](https://github.com/vegedy/Soly-Processing/blob/8049afbd16673dfa570f1edf6cafa3622ef84390/README.md#rechenkern-verwenden).
 Der [Energiejob](energy-windows.md) verwendet den Rechenkern für UTC-Minutenfenster in Flink.
 
 ## Leistung und Energie

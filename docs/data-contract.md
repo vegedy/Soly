@@ -234,7 +234,7 @@ From an independent main-repository checkout, Python **3.12.15**:
 ```
 
 On Windows use `.\dev.ps1 setup` and `.\dev.ps1 check`; no shell activation
-is needed. See [development commands](../README.md#entwicklungsbefehle) for
+is needed. See [development commands](../CONTRIBUTING.md#interpreter-und-aufrufpfade) for
 interpreter selection and PowerShell policy guidance.
 No package installation of Soly itself is needed. The default test suite needs no
 submodules, network, Kafka, Flink, PostgreSQL, Home Assistant or credentials after

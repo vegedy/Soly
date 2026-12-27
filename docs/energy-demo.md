@@ -1,16 +1,10 @@
 # Energieflüsse selbst prüfen
 
-Um **00:01 UTC** liefert die PV-Anlage 20 Wh und die Batterie gibt 20 Wh ab.
-Der Haushalt verbraucht 10 Wh. Die übrigen 30 Wh werden ins Netz eingespeist.
-
-**Wie viel des bezogenen Netzstroms verbraucht der Haushalt tatsächlich und
-wie viel davon fließt in den Batteriespeicher?** Für diesen Prüffall haben wir
-bewusst die Minute um **00:02 UTC** ohne PV-Ertrag gewählt. So ist eindeutig,
-dass der gesamte Ladestrom aus dem Netz kommt. Damit lässt sich auch eine
-unerwünschte Netzladung erkennen.
-
-In PostgreSQL kannst du die Bilanz für drei simulierte Minuten nachrechnen.
-Dafür brauchst du weder eine PV-Anlage noch einen lokalen SQL-Client.
+Der Haushalt verbraucht in zwei aufeinanderfolgenden Minuten jeweils 10 Wh.
+Warum liefert er zuerst 30 Wh ins Netz und bezieht dann 20 Wh?
+Mit zwei SQL-Abfragen prüfst du die Energiebilanz und die Datenabdeckung
+für drei simulierte Minuten. Du brauchst weder eine PV-Anlage noch einen
+lokalen SQL-Client.
 
 **[Quickstart](#quickstart) · [Sollwerte](#sollwerte) · [Pipeline und Lasttest](#pipeline-und-lasttest) · [Manueller Weg](manual-demo.md)**
 
@@ -68,6 +62,17 @@ ihre eigenen Container, Volumes und das temporäre Image-Tag. Warte auf
 `Removed isolated Compose project …`. Für mehrere Sitzungen eignet sich
 der [manuelle Weg mit Datenerhalt](manual-demo.md).
 
+### Falls der Start scheitert
+
+- **Submodule fehlen.** Prüfe mit `git submodule status` die drei Einträge.
+  Ein Minuszeichen bedeutet, dass die Initialisierung fehlt. Der
+  [Checkout über HTTPS](#geprüften-stand-laden) funktioniert ohne SSH-Schlüssel.
+- **Docker ist nicht erreichbar.** Prüfe mit `docker info` und
+  `docker compose version` in derselben Shell, in der du die Demo startest.
+- **HTTP-Fehler bei der lokalen Flink-Abfrage.** Wenn ein Proxy gesetzt ist,
+  prüfe, ob `localhost` und `127.0.0.1` in `NO_PROXY` ausgenommen sind.
+  Ein erfolgreicher Download allein bestätigt noch keinen lokalen Zugriff.
+
 ## Sollwerte
 
 Anlage `demo_001`, 1. Januar 2026. Jede Zeile umfasst eine volle UTC-Minute.
@@ -78,6 +83,13 @@ Alle Energiemengen stehen in Wh.
 | 00:00 | 10 | 0 | 30 | 0 | 20 | 0 |
 | 00:01 | 10 | 20 | 0 | 30 | 0 | 20 |
 | **00:02** | **10** | **0** | **20** | **0** | **10** | **0** |
+
+Die [Originalausgabe der Minutenabfrage](assets/screenshots/minutes.png)
+zeigt die Spaltennamen der Datenbank. `import_wh` und `export_wh` beziehen
+sich auf das Netz, `charge_wh` und `discharge_wh` auf die Batterie.
+
+**Die mittlere Minute nachrechnen.** Um 00:01 UTC liefern PV und Batterie
+je 20 Wh. Nach Abzug von 30 Wh Einspeisung bleiben 10 Wh für das Haus.
 
 **Die letzte Minute nachrechnen.** Zwischen 00:02 und 00:03 UTC liefert
 die PV-Anlage 0 W. Eine Minute entspricht 1/60 Stunde.
@@ -101,11 +113,23 @@ hier jeden Anteil zwischen 0 und 5 Wh.
 nach Anlage und Minute. `complete_metrics = 6` bedeutet, dass alle sechs
 Minutenwerte vorliegen. [coverage.sql](../sql/coverage.sql) zeigt hier 18
 Zeilen mit je 60 gültigen Sekunden und leeren Qualitätsgründen.
+`valid_s = 60` beschreibt die Gültigkeit der Zustände über die ganze Minute.
+Auch ohne neue Meldung [gilt der letzte Zustand weiter](architecture.md#wann-ist-eine-zahl-belastbar).
+Ob ein Sensor noch erreichbar ist, zeigt die Abfrage nicht.
+
+<details>
+<summary>Alle 18 Zeilen aus der SQL-Sitzung ansehen</summary>
+
+![Für jede der sechs Kennzahlen in allen drei Minuten gilt valid_s = 60. Es fehlt keine Sekunde.](assets/screenshots/coverage.png)
+
+[In Originalgröße öffnen](assets/screenshots/coverage.png) · [Prüfprotokoll](demo-validation.md)
+
+</details>
 
 | Anzeige | Bedeutung |
 | --- | --- |
 | `energy_wh = 0` | Die ganze Minute ist gültig. In dieser Richtung floss keine Energie. |
-| `energy_wh = NULL` | Es fehlt ein vollständiger Minutenwert. Ein angeschnittenes Fenster zählt ebenfalls als unvollständig. |
+| `energy_wh IS NULL` | Es fehlt ein vollständiger Minutenwert. Ein angeschnittenes Fenster zählt ebenfalls als unvollständig. |
 | `covered_wh` | Energie nur für die gültige Zeit. Ohne gültige Dauer bleibt auch diese Spalte `NULL`. |
 
 Bei Lücken die Spalten `valid_s`, `missing_s`, `invalid_s`, `conflict_s`,
