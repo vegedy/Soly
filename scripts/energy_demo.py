@@ -1,10 +1,10 @@
-"""Run a three-minute PV example and open psql in its disposable stack."""
+"""Run the day and night PV demo and open psql in its disposable stack."""
 
 import argparse
 import signal
 import subprocess
 import sys
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -18,24 +18,52 @@ from scripts.check_pipeline import (
     terminate,
 )
 from scripts.check_transport import wait_for
-from scripts.simulator_replay import PROFILE, START, prepare, replay
+from scripts.simulator_replay import PROFILE, prepare_dataset, replay
 from scripts.stack import ROOT, Stack, StackError
 
-END = START + timedelta(minutes=3)
+START = datetime(2026, 8, 21, 10, tzinfo=UTC)
+EVENING = datetime(2026, 8, 21, 20, tzinfo=UTC)
+END = EVENING + timedelta(minutes=1)
 EVALUATION = "soly-demo"
+MINUTE_STARTS = f"{START.isoformat()},{EVENING.isoformat()}"
 # One row per UTC minute. Last column counts complete energy values, including zeros.
 EXPECTED = (
-    "demo_001|2026-01-01 00:00:00|10|0|30|0|20|0|6",
-    "demo_001|2026-01-01 00:01:00|10|20|0|30|0|20|6",
-    "demo_001|2026-01-01 00:02:00|10|0|20|0|10|0|6",
+    "demo_001|2026-08-21 10:00:00|10|60|0|10|40|0|6",
+    "demo_001|2026-08-21 20:00:00|10|0|0|0|0|10|6",
+)
+# The same order as the energy columns in minutes.sql.
+METRICS = (
+    "house",
+    "pv",
+    "grid_import",
+    "grid_export",
+    "battery_charge",
+    "battery_discharge",
 )
 
 
+def demo_query(stack: Stack, name: str) -> list[str]:
+    query = (ROOT / "sql" / name).read_text(encoding="utf-8")
+    return stack.sql(
+        f"\\set evaluation_id {EVALUATION}\n\\set minute_starts {MINUTE_STARTS}\n{query}"
+    ).splitlines()
+
+
 def verify(stack: Stack) -> None:
-    query = (ROOT / "sql/minutes.sql").read_text(encoding="utf-8")
-    rows = stack.sql(f"\\set evaluation_id {EVALUATION}\n{query}").splitlines()
+    rows = demo_query(stack, "minutes.sql")
     if tuple(rows) != EXPECTED:
         raise StackError(f"Unexpected minute totals or incomplete coverage: {rows!r}")
+
+    expected_coverage = []
+    for row in EXPECTED:
+        installation, minute, *energies, _ = row.split("|")
+        for metric, energy in sorted(zip(METRICS, energies, strict=True)):
+            expected_coverage.append(
+                f"{installation}|{minute}|{metric}|{energy}|{energy}|f|60|0|0|0|[]"
+            )
+    coverage = demo_query(stack, "coverage.sql")
+    if coverage != expected_coverage:
+        raise StackError(f"Unexpected minute coverage: {coverage!r}")
     print("UTC    House   PV   Import   Export   Charge   Discharge  (Wh)")
     for row in rows:
         _, minute, house, pv, grid_in, grid_out, charge, discharge, _ = row.split("|")
@@ -43,7 +71,7 @@ def verify(stack: Stack) -> None:
             f"{minute[11:16]}  {house:>5}  {pv:>3}  {grid_in:>7}  {grid_out:>7}"
             f"  {charge:>7}  {discharge:>10}"
         )
-    print("Verified 18 complete values for demo_001 on 2026-01-01 UTC.")
+    print(f"Verified {len(coverage)} complete values with 60 valid seconds each.")
 
 
 def session(stack: Stack) -> None:
@@ -70,6 +98,8 @@ def session(stack: Stack) -> None:
             "sh",
             "-v",
             f"evaluation_id={EVALUATION}",
+            "-v",
+            f"minute_starts={MINUTE_STARTS}",
             "-P",
             "null=NULL",
             "-P",
@@ -104,7 +134,7 @@ def run(stack: Stack, python: Path, data: Path) -> None:
             end=END.isoformat(),
             profiles=("/tmp/demo.json",),
         )
-        replay(stack, python, data, 120, END)
+        replay(stack, python, data, 120, END, start=START)
 
         def ready(remaining: float) -> bool:
             current = watermark(stack, energy, remaining)
@@ -112,12 +142,14 @@ def run(stack: Stack, python: Path, data: Path) -> None:
                 return False
             count = stack.sql(
                 "SELECT count(*) FROM soly_energy_windows_v1 "
-                f"WHERE evaluation_id = '{EVALUATION}';",
+                f"WHERE evaluation_id = '{EVALUATION}' "
+                f"AND window_start_us IN ({int(START.timestamp()) * 1_000_000}, "
+                f"{int(EVENING.timestamp()) * 1_000_000});",
                 timeout=remaining,
             )
-            return int(count) >= 18
+            return int(count) >= len(EXPECTED) * len(METRICS)
 
-        wait_for(ready, "three complete UTC minutes in PostgreSQL", stack.timeout)
+        wait_for(ready, "the two demo minutes in PostgreSQL", stack.timeout)
         verify(stack)
     except FAILURES:
         diagnostics(stack, job)
@@ -130,7 +162,11 @@ def main(arguments: list[str] | None = None) -> int:
     signal.signal(signal.SIGTERM, terminate)
     try:
         with TemporaryDirectory(prefix="soly-demo-") as directory:
-            python, data = prepare(Path(directory), seed=42, changes=10)
+            python, data = prepare_dataset(
+                Path(directory),
+                ["--scenario", "day-night"],
+                "Generating the day and night demo.",
+            )
             stack = isolated_stack()
             try:
                 run(stack, python, data)

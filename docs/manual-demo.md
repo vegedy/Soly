@@ -1,16 +1,16 @@
-# Drei Minuten vom Messwert bis zur SQL-Abfrage
+# Zwei Beispielminuten vom Messwert bis zur SQL-Abfrage
 
 Dieser Weg erzeugt dieselben Werte wie der [Quickstart](energy-demo.md).
 Du startest jede Komponente selbst und kannst die Datenbank mehrmals abfragen.
-Nutze den [rekursiven Checkout](energy-demo.md#geprüften-stand-laden) und
+Nutze den [rekursiven Checkout](energy-demo.md#soly-laden) und
 führe die Schritte im Hauptverzeichnis in derselben Bash aus. Öffne dafür
 eine eigene Shell, damit die Portvariablen nur für dieses Beispiel gelten.
 
 ## 1. Messwerte erzeugen
 
 Eine temporäre Python-Umgebung hält die Abhängigkeiten von deinen
-Entwicklungsumgebungen getrennt. Der Simulator wählt mit Seed 42 dieselben
-Batterieleistungen wie zu Beginn des [Millionenlaufs](million-measurements.md).
+Entwicklungsumgebungen getrennt. Wähle im Simulator das Szenario für Mittag
+und Abend am 21. August 2026.
 
 ```bash
 work=$(mktemp -d)
@@ -18,12 +18,13 @@ python3.12 -m venv "$work/venv"
 py="$work/venv/bin/python"
 "$py" -m pip install --only-binary=:all: --require-hashes -r ingestion/requirements/runtime.txt
 (cd simulator/src && "$py" -m soly_simulator \
-  --seed 42 --count 10 --output "$work/demo.jsonl")
+  --scenario day-night --output "$work/demo.jsonl")
 wc -l "$work/demo.jsonl"
 ```
 
-Die Datei enthält 18 Zeilen. Acht Startwerte gelten ab 00:00 UTC. Um 00:01
-und 00:02 ändern sich jeweils fünf Messwerte.
+Die Datei enthält 16 Zeilen. Acht Startwerte gelten ab 10:00 UTC (12:00 MESZ).
+Um 10:01 UTC enden die Mittagsflüsse. Um 20:00 UTC (22:00 MESZ) liefert
+der Speicher Strom für das Haus.
 
 ## 2. Isolierte Umgebung starten
 
@@ -59,8 +60,9 @@ eine Zeile unter der Auswertungs-ID `soly-demo`.
 
 ```bash
 profile=contracts/v1/examples/sensor-profile.json
-start=2026-01-01T00:00:00Z
-end=2026-01-01T00:03:00Z
+start=2026-08-21T10:00:00Z
+evening=2026-08-21T20:00:00Z
+end=2026-08-21T20:01:00Z
 dc cp "$profile" jobmanager:/tmp/demo.json
 dc exec -T jobmanager /opt/flink/bin/flink run --detached \
   --python /opt/soly/submit_energy_job.py \
@@ -80,18 +82,19 @@ PYTHONPATH=ingestion/src "$py" -m soly_ingestion.replay \
   --start "$start" --end "$end" --speed 0 --drain-ticks 5
 ```
 
-Erwartet werden 41 bestätigte Ereignisse, davon 18 Messungen und 23 Ticks.
+Erwartet werden 3627 bestätigte Ereignisse, davon 16 Messungen und 3611 Ticks.
 Die Bestätigung von Kafka geht dem Schreiben nach PostgreSQL voraus.
 
 ## 4. Ergebnis abfragen
 
 ```bash
-db < sql/minutes.sql
-db < sql/coverage.sql
+db -v minute_starts="$start,$evening" < sql/minutes.sql
+db -v minute_starts="$start,$evening" < sql/coverage.sql
 ```
 
 Falls noch Zeilen fehlen, beide Abfragen nach einigen Sekunden wiederholen.
-Vergleiche die drei Minuten und 18 Einzelwerte mit den [Sollwerten](energy-demo.md#sollwerte).
+Vergleiche die zwei Minuten und zwölf Einzelwerte mit den [Sollwerten](energy-demo.md#sollwerte).
+Ohne `minute_starts` zeigen beide Abfragen alle Minuten der Auswertung.
 In dieser Shell kannst du auch eigene Abfragen an `db` übergeben.
 
 ```bash

@@ -20,6 +20,7 @@ als Erweiterung vorgesehen.
 
 In diesen zwei simulierten Minuten verbraucht das Haus jeweils **10 Wh**.
 Trotzdem wechselt am Stromzähler die Richtung.
+Die Illustrationen zeigen den [früheren Prüflauf mit Netzladung](docs/demo-validation.md#kleine-auswertung).
 
 <p align="center">
   <picture>
@@ -40,7 +41,7 @@ jetzt aus dem Netz. Deshalb zeigt der Zähler mit 20 Wh das Doppelte des
 Hausverbrauchs an.
 
 Wenn PV und Netz gleichzeitig liefern, bleibt die Herkunft des Ladestroms
-mit diesen Messwerten [teilweise offen](docs/energy-demo.md#sollwerte).
+mit diesen Messwerten [teilweise offen](docs/energy-demo.md#weitere-technische-prüffälle).
 
 ## Demo starten
 
@@ -56,24 +57,21 @@ git -c 'url.https://github.com/vegedy/.insteadOf=git@github.com:vegedy/' \
 ./dev.sh stack-demo
 ```
 
-Der Simulator erzeugt drei Minuten mit festen Ausgangswerten. Soly prüft
-alle 18 Ergebnisse und öffnet den PostgreSQL-Client im Demo-Container.
-Gib dort die beiden Zeilen einzeln ein.
+Die Demo zeigt die Mittags- und Abendminute am 21. August 2026 um 12:00 und
+22:00 Uhr MESZ. Soly prüft alle zwölf Werte und öffnet den PostgreSQL-Client
+im Demo-Container. Gib dort die beiden Zeilen einzeln ein.
 
 ```text
 \i /tmp/minutes.sql
 \i /tmp/coverage.sql
 ```
 
-![SQL-Ergebnis für demo_001. In allen drei Minuten beträgt der Hausverbrauch 10 Wh und alle sechs Kennzahlen sind vollständig.](docs/assets/screenshots/minutes.png)
-
-Die zweite und dritte Zeile entsprechen den beiden Illustrationen. Alle Energiewerte
-stehen in Wh. `complete_metrics = 6` bedeutet, dass alle sechs Werte vorliegen.
+Die erste Abfrage zeigt die beiden Minuten als 10:00 und 20:00 UTC. Alle
+Energiewerte stehen in Wh. `complete_metrics = 6` bedeutet, dass alle sechs Werte vorliegen.
 Die zweite Abfrage zeigt für jede Kennzahl 60 gültige Sekunden.
 **Mit `\q` beendest du die Sitzung und entfernst die temporäre Demo samt Daten.**
 
-[SQL-Ausgabe vergrößern](docs/assets/screenshots/minutes.png) ·
-[Geprüfter Stand und Sollwerte](docs/energy-demo.md) ·
+[Sollwerte](docs/energy-demo.md#sollwerte) ·
 [Minuten-SQL](sql/minutes.sql) · [Datenabdeckung](sql/coverage.sql) ·
 [Manueller Ablauf mit Datenerhalt](docs/manual-demo.md)
 
