@@ -78,7 +78,7 @@ abschließen. Sie erweitern den Auswertungszeitraum nicht.
 ```bash
 PYTHONPATH=ingestion/src "$py" -m soly_ingestion.replay \
   --input "$work/demo.jsonl" --profile "$profile" --installation-id demo_001 \
-  --broker "localhost:$SOLY_KAFKA_PORT" --topic "$SOLY_KAFKA_TOPIC" \
+  --broker "127.0.0.1:$SOLY_KAFKA_PORT" --topic "$SOLY_KAFKA_TOPIC" \
   --start "$start" --end "$end" --speed 0 --drain-ticks 5
 ```
 

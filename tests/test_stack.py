@@ -202,7 +202,12 @@ def test_compose_uses_resolved_env_and_root_without_echo(
 
 @pytest.mark.parametrize(
     "host,port,valid",
-    [("localhost", 19092, True), ("kafka", 19092, False), ("localhost", 9092, False)],
+    [
+        ("127.0.0.1", 19092, True),
+        ("kafka", 19092, False),
+        ("localhost", 19092, False),
+        ("127.0.0.1", 9092, False),
+    ],
 )
 def test_host_metadata_rejects_wrong_advertised_address(
     host: str,

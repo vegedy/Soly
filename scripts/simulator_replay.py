@@ -8,7 +8,7 @@ from pathlib import Path
 
 from scripts.check_pipeline import check_services
 from scripts.check_transport import INSTALLATION
-from scripts.stack import ROOT, Stack, StackError
+from scripts.stack import KAFKA_HOST, ROOT, Stack, StackError
 
 START = datetime(2026, 1, 1, tzinfo=UTC)
 PROFILE = ROOT / "contracts/v1/examples/sensor-profile.json"
@@ -89,7 +89,7 @@ def replay(
             "--installation-id",
             INSTALLATION,
             "--broker",
-            f"localhost:{stack.env['SOLY_KAFKA_PORT']}",
+            f"{KAFKA_HOST}:{stack.env['SOLY_KAFKA_PORT']}",
             "--topic",
             stack.topic,
             "--start",
