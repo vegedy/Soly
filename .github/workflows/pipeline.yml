@@ -65,9 +65,9 @@ jobs:
 
           printf '%s\n' '\i /tmp/minutes.sql' '\i /tmp/coverage.sql' '\q' \
             | ./dev.sh stack-demo 2>&1 | tee "$logs/demo.log"
-          grep -Fx 'Verified 18 complete values for demo_001 on 2026-01-01 UTC.' "$logs/demo.log"
-          grep -Fx '(3 rows)' "$logs/demo.log"
-          grep -Fx '(18 rows)' "$logs/demo.log"
+          grep -Fx 'Verified 12 complete values with 60 valid seconds each.' "$logs/demo.log"
+          grep -Fx '(2 rows)' "$logs/demo.log"
+          grep -Fx '(12 rows)' "$logs/demo.log"
           check_cleanup "$logs/demo.log"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
