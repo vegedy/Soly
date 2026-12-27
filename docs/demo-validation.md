@@ -21,6 +21,18 @@ für die Ingestion.
 | 12:00 | 10:00 | 10 | 60 | 0 | 10 | 40 | 0 |
 | 22:00 | 20:00 | 10 | 0 | 0 | 0 | 0 | 10 |
 
+Für die [Minutenansicht](assets/screenshots/day-night-minutes.png) und
+die [Datenabdeckung](assets/screenshots/day-night-coverage.png) wurden beide
+SQL-Dateien bei einem erneuten Lauf von `stack-demo` unter denselben
+Bedingungen ausgeführt. Die PNGs zeigen die aufgezeichnete `psql`-Ausgabe.
+Der Replay bestätigte erneut 3.627 Ereignisse. Nach `\q` wurde das
+temporäre Projekt automatisch entfernt.
+
+Eine lokale Chrome-Vorschau mit hellem und dunklem GitHub-Hintergrund zeigte
+beide Motive. Bei reduzierter Bewegung lud das `picture`-Element die
+Standbilder. Die animierten SVGs blenden ihre bewegten Markierungen auch
+beim direkten Öffnen mit dieser Einstellung aus.
+
 `dev.ps1 check` bestand unter Windows mit 146 erfolgreichen und acht
 plattformbedingt übersprungenen Tests. Ruff und mypy bestanden ebenfalls.
 `dev.ps1 check-integration` bestand mit 20 erfolgreichen Tests.

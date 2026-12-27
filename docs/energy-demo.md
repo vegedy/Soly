@@ -79,6 +79,8 @@ Alle Energiemengen stehen in Wh.
 | 12:00 | 10:00 | 10 | 60 | 0 | 10 | 40 | 0 |
 | 22:00 | 20:00 | 10 | 0 | 0 | 0 | 0 | 10 |
 
+![Die Minutenabfrage zeigt für 10:00 und 20:00 UTC je 10 Wh Hausverbrauch und sechs vollständige Kennzahlen.](assets/screenshots/day-night-minutes.png)
+
 `import_wh` und `export_wh` beziehen
 sich auf das Netz, `charge_wh` und `discharge_wh` auf die Batterie.
 
@@ -114,6 +116,13 @@ Zeilen mit je 60 gültigen Sekunden und leeren Qualitätsgründen.
 `valid_s = 60` beschreibt die Gültigkeit der Zustände über die ganze Minute.
 Auch ohne neue Meldung [gilt der letzte Zustand weiter](architecture.md#wann-ist-eine-zahl-belastbar).
 Ob ein Sensor noch erreichbar ist, zeigt die Abfrage nicht.
+
+<details>
+<summary>Die zwölf Detailzeilen in psql ansehen</summary>
+
+[![Datenabdeckung für Mittag und Abend. Alle zwölf Kennzahlen haben 60 gültige, null fehlende, null ungültige und null konfliktbehaftete Sekunden.](assets/screenshots/day-night-coverage.png)](assets/screenshots/day-night-coverage.png)
+
+</details>
 
 | Anzeige | Bedeutung |
 | --- | --- |

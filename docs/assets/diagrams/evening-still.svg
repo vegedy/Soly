@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="432" viewBox="0 0 520 432" role="img" aria-labelledby="title description">
+<title id="title">Abend am 21. August 2026 um 22:00 Uhr MESZ</title>
+<desc id="description">Der Speicher liefert 10 Wh an das Haus. PV-Erzeugung, Netzbezug und Einspeisung liegen bei 0 Wh.</desc>
+<style>
+  text { font-family: Inter, "Segoe UI", Arial, sans-serif }
+  .label { font-size: 15px; font-weight: 600 }
+  .value { font-size: 29px; font-weight: 700 }
+</style>
+<defs>
+  <clipPath id="card"><rect x="1" y="1" width="518" height="430" rx="22"/></clipPath>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#141b34"/><stop offset="1" stop-color="#3d5370"/></linearGradient>
+  <linearGradient id="grass" x2="0" y2="1"><stop stop-color="#36505d"/><stop offset="1" stop-color="#182c3f"/></linearGradient>
+  <linearGradient id="front" x2="0" y2="1"><stop stop-color="#a8b1be"/><stop offset="1" stop-color="#737f92"/></linearGradient>
+  <linearGradient id="side" x2="0" y2="1"><stop stop-color="#738296"/><stop offset="1" stop-color="#40556a"/></linearGradient>
+  <linearGradient id="roof" x2="0" y2="1"><stop stop-color="#344960"/><stop offset="1" stop-color="#182839"/></linearGradient>
+  <linearGradient id="panel" x2="0" y2="1"><stop stop-color="#385879"/><stop offset="1" stop-color="#172d48"/></linearGradient>
+  <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#fff4b6"/><stop offset="1" stop-color="#e2a04e"/></linearGradient>
+  <radialGradient id="halo"><stop stop-color="#bbc9fc" stop-opacity=".8"/><stop offset="1" stop-color="#bbc9fc" stop-opacity="0"/></radialGradient>
+  <marker id="arrow-house" viewBox="0 0 10 12" markerWidth="12" markerHeight="14" refX="8" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+    <path d="M0 0 10 6 0 12Z" fill="#94f4c4" stroke="#142932" stroke-linejoin="round"/>
+  </marker>
+</defs>
+<g clip-path="url(#card)">
+  <rect x="1" y="1" width="518" height="330" fill="url(#sky)"/>
+  <circle cx="417" cy="111" r="52" fill="url(#halo)"/>
+  <path d="M430 93a23 23 0 1 0 10 32 21 21 0 0 1-10-32Z" fill="#fff0be"/>
+  <path d="M158 92v10m-5-5h10m180 12v10m-5-5h10m123 8v10m-5-5h10" stroke="#dae6ff" stroke-width="1.5" stroke-linecap="round"/>
+  <g fill="#e1e9ff"><circle cx="176" cy="108" r="1.8"/><circle cx="202" cy="77" r="1.4"/><circle cx="310" cy="81" r="1.8"/><circle cx="381" cy="83" r="1.5"/><circle cx="465" cy="80" r="1.8"/></g>
+  <path d="M0 164q54-46 111-10t110 1q48-29 92-7t104-10q46-23 103 4v66H0Z" fill="#475e78" opacity=".72"/>
+  <path d="M0 170q77-46 159-17t144 9q101-43 217-12v101H0Z" fill="#344e61" opacity=".83"/>
+  <path d="M0 230q92-33 195-30t325 14v117H0Z" fill="url(#grass)"/>
+  <path d="M0 288q102-31 216-26 168 7 304-19M0 309q148-22 246-5 156 22 274-29" fill="none" stroke="#475e78" stroke-width="1.5" opacity=".4"/>
+  <g fill="#203746">
+    <path d="m25 187-8 22h5l-11 20h12v10h4v-10h13l-11-20h5Z"/>
+    <path d="m47 198-9 24h7v12h4v-12h7Z"/>
+    <path d="m490 182-8 20h4l-11 24h12v10h5v-10h12l-10-24h4Z"/>
+  </g>
+
+  <!-- Ground plane, house and rooftop PV. -->
+  <path d="m128 294 100-53 172 31-73 59H191Z" fill="#102635" opacity=".31"/>
+  <path d="m141 293 89-50 160 32-76 51Z" fill="#40556a" stroke="#35444b" stroke-width="1.5"/>
+  <path d="M155 204 221 150 306 207V316L155 286Z" fill="url(#front)" stroke="#35444b" stroke-width="2"/>
+  <path d="m306 207 68-45v108l-68 46Z" fill="url(#side)" stroke="#35444b" stroke-width="2"/>
+  <path d="m152 278 154 30 68-45v7l-68 46-151-30Z" fill="#253b47" opacity=".32"/>
+  <path d="m194 181 98 18m-117-6 129 25M155 237l151 30 68-45m-219 23 151 30 68-45m-219 23 151 30 68-45m-219 23 151 30 68-45m-219 23 151 30 68-45" fill="none" stroke="#2b414e" opacity=".24"/>
+  <path d="m145 209 74-65 68-44-74 64Z" fill="#344960" stroke="#304755" stroke-width="2"/>
+  <path d="m219 144 68-44 97 60-73 51Z" fill="url(#roof)" stroke="#344960" stroke-width="2"/>
+  <path d="m145 209 74-65 92 67 73-51v6l-73 52-92-64-74 62Z" fill="#182839" stroke="#344960" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="m235 145 54-35 77 48-57 39Z" fill="url(#panel)" stroke="#7598b6" stroke-width="2"/>
+  <path d="m253 157 55-35m-37 47 56-35m-37 48 56-37m-95-11 76 51m-58-63 76 51" fill="none" stroke="#7598b6" stroke-width="1.2" opacity=".83"/>
+  <path d="m277 116 80 50-10 7-79-51Z" fill="#d0edff" opacity=".14"/>
+  <g fill="url(#glass)" stroke="#354951" stroke-width="3">
+    <path d="m200 196 19-16 23 19v16l-42-8Z"/>
+    <path d="m176 244 50 10v30l-50-10Z"/>
+    <path d="m328 237 27-18v27l-27 19Z"/>
+  </g>
+  <path d="m219 181v29m-19-14 42 8m-42 45v30m-24-20 50 10m115-40v28m-13-6 27-19" fill="none" stroke="#395263" stroke-width="2"/>
+  <path d="m254 263 34 7v42l-34-7Z" fill="#344960" stroke="#35444b" stroke-width="2"/>
+  <path d="m261 271 19 4v12l-19-4Z" fill="url(#glass)"/>
+  <circle cx="280" cy="295" r="2" fill="#edae66"/>
+  <path d="m252 306 37 7 11 8-44-7Zm6 9 43 7-2 5-44-8Z" fill="#737f92" stroke="#35444b" stroke-width="1.4"/>
+
+  <!-- Storage cabinet and grid mast. -->
+  <ellipse cx="93" cy="281" rx="32" ry="8" fill="#102631" opacity=".32"/>
+  <path d="m68 212 13-9h27l12 9v61l-12 8H68Z" fill="#24434b" stroke="#9ce5c3" stroke-width="1.7" stroke-linejoin="round"/>
+  <rect x="68" y="212" width="40" height="69" rx="5" fill="#19383d" stroke="#9ce5c3" stroke-width="1.7"/>
+  <path d="M108 217l12-5m-12 63 12-6M78 266h19m-19 5h19" fill="none" stroke="#9ce5c3" stroke-opacity=".58" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="m87 225-7 12h7l-2 8 11-13h-8l3-7Z" fill="#9ce5c3"/>
+  <ellipse cx="448" cy="287" rx="34" ry="7" fill="#102631" opacity=".3"/>
+  <g fill="none" stroke="#839cad" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M430 283l8-70 10-28 10 28 8 70m-31-47 26 23-28 15 26-38m-21-23 19 16m-18 0 17-16"/>
+    <path d="M421 213h54l-27-28Zm-6 21h66l-33-21ZM421 213v8m54-8v8m-60 13v8m66-8v8"/>
+    <path d="M475 217q20 13 45 12m-39 9q18 17 39 15" opacity=".7" stroke-width="2"/>
+  </g>
+
+  <!-- The moving highlights follow the active energy flows. -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M120 224h139q18 0 18 18v15" stroke="#142932" stroke-width="9"/>
+    <path d="M120 224h139q18 0 18 18v15" stroke="#94f4c4" stroke-width="4" marker-end="url(#arrow-house)"/>
+  </g>
+
+  <rect x="21" y="80" width="113" height="63" rx="10" fill="#243852" stroke="#70849a"/>
+  <text x="34" y="103" class="label" fill="#f4f6fd">PV-Anlage</text>
+  <text x="34" y="130" font-size="25" font-weight="700" fill="#f4f6fd">0 Wh</text>
+
+  <text x="25" y="47" fill="#f4f6fd" font-size="33" font-weight="700">Abend</text>
+  <rect x="376" y="22" width="121" height="32" rx="16" fill="#243852"/>
+  <text x="436.5" y="44" text-anchor="middle" fill="#f4f6fd" font-size="16" font-weight="700">22:00 MESZ</text>
+
+  <path d="M0 331H520V432H0Z" fill="#101f2d"/>
+  <path d="M0 331H520" stroke="#70849a" stroke-width="1.5"/>
+  <rect x="174" y="343" width="172" height="77" rx="11" fill="#24394a" stroke="#667b8b"/>
+  <g text-anchor="middle">
+    <text x="91" y="365" class="label" fill="#d7e4ea">Speicher entlädt</text>
+    <text x="91" y="399" class="value" fill="#a5efca">10 Wh</text>
+    <text x="260" y="365" class="label" fill="#e9f1f5">Hausverbrauch</text>
+    <text x="260" y="399" class="value" fill="#ffffff">10 Wh</text>
+    <text x="431" y="358" class="label" fill="#d7e4ea">Stromnetz</text>
+    <text x="431" y="388" class="value" fill="#dce7ed">0 Wh</text>
+    <text x="431" y="411" font-size="13" fill="#bacbd5">Bezug und Einspeisung</text>
+  </g>
+</g>
+<rect x="1" y="1" width="518" height="430" rx="22" fill="none" stroke="#70849a" stroke-width="1.5"/>
+</svg>

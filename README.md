@@ -16,32 +16,35 @@ als Erweiterung vorgesehen.
 [Demo starten](#demo-starten) · [Architektur](docs/architecture.md) ·
 [Millionenlauf](docs/million-measurements.md) · [Mitentwickeln](CONTRIBUTING.md)
 
-## Warum wechselt das Haus von Einspeisung zu Netzbezug?
+## Woher kommt der Strom für mein Zuhause?
 
-In diesen zwei simulierten Minuten verbraucht das Haus jeweils **10 Wh**.
-Trotzdem wechselt am Stromzähler die Richtung.
-Die Illustrationen zeigen den [früheren Prüflauf mit Netzladung](docs/demo-validation.md#kleine-auswertung).
+Mittags scheint die Sonne, abends ist es dunkel. Das Haus verbraucht in beiden Situationen gleich viel Energie. Doch woher kommt der Strom und wohin fließt der Überschuss?
 
 <p align="center">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/diagrams/export-still.svg">
-    <img src="docs/assets/diagrams/export.svg" width="395" alt="00:01 UTC. 20 Wh Solarstrom und 20 Wh aus der Batterie versorgen das Haus mit 10 Wh. 30 Wh fließen ins Netz.">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/diagrams/midday-still.svg">
+    <img src="docs/assets/diagrams/midday.svg" width="420" alt="Mittag, 12:00 Uhr MESZ. Pfeile führen von der PV-Anlage mit 60 Wh zum Haushalt mit 10 Wh, zum Speicher mit 40 Wh und ins Netz mit 10 Wh.">
   </picture>
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/diagrams/import-still.svg">
-    <img src="docs/assets/diagrams/import.svg" width="395" alt="00:02 UTC. Ohne Solarstrom bezieht das Haus 20 Wh aus dem Netz. Je 10 Wh gehen an Haushalt und Batterie.">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/diagrams/evening-still.svg">
+    <img src="docs/assets/diagrams/evening.svg" width="420" alt="Abend, 22:00 Uhr MESZ. Ein Pfeil führt vom Speicher zum Haushalt und deckt dessen Verbrauch von 10 Wh. PV-Erzeugung, Netzbezug und Einspeisung liegen bei 0 Wh.">
   </picture>
 </p>
 
-**00:01 UTC** · PV-Anlage und Batterie liefern zusammen 40 Wh. Nach dem
-Hausverbrauch bleiben 30 Wh für die Einspeisung.
+**Mittags um 12:00 Uhr MESZ** erzeugt die PV-Anlage in einer Minute **60 Wh**.
+Der Haushalt verbraucht **10 Wh** direkt. Der Speicher lädt mit seiner
+angenommenen Höchstleistung und nimmt **40 Wh** auf. Die übrigen **10 Wh**
+fließen ins öffentliche Netz.
 
-**00:02 UTC** · Die PV-Anlage liefert keinen Strom mehr. Der Speicher lädt
-jetzt aus dem Netz. Deshalb zeigt der Zähler mit 20 Wh das Doppelte des
-Hausverbrauchs an.
+**Abends um 22:00 Uhr MESZ** liefert die PV-Anlage **0 Wh**. Am Stromzähler
+stehen Netzbezug und Einspeisung jeweils bei **0 Wh**. Der Speicher liefert
+die gesamten **10 Wh**, die das Haus in dieser Minute verbraucht.
 
-Wenn PV und Netz gleichzeitig liefern, bleibt die Herkunft des Ladestroms
-mit diesen Messwerten [teilweise offen](docs/energy-demo.md#weitere-technische-prüffälle).
+Soly führt die Messwerte von PV-Anlage, Speicher und Netz zusammen. So lässt
+sich der Hausverbrauch für beide Minuten berechnen. Die Demo zeigt die
+zugehörigen SQL-Zeilen für 10:00 und 20:00 UTC. Dass der Speicher abends
+zuvor gespeicherten Solarstrom liefert, gehört zur Geschichte. Die Bilanz
+zeigt, wie viel Energie in der jeweiligen Minute fließt.
 
 ## Demo starten
 
@@ -66,12 +69,15 @@ im Demo-Container. Gib dort die beiden Zeilen einzeln ein.
 \i /tmp/coverage.sql
 ```
 
+![psql zeigt die zwei Beispielminuten in UTC. Der Hausverbrauch beträgt jeweils 10 Wh und alle sechs Kennzahlen sind vollständig.](docs/assets/screenshots/day-night-minutes.png)
+
 Die erste Abfrage zeigt die beiden Minuten als 10:00 und 20:00 UTC. Alle
 Energiewerte stehen in Wh. `complete_metrics = 6` bedeutet, dass alle sechs Werte vorliegen.
 Die zweite Abfrage zeigt für jede Kennzahl 60 gültige Sekunden.
 **Mit `\q` beendest du die Sitzung und entfernst die temporäre Demo samt Daten.**
 
 [Sollwerte](docs/energy-demo.md#sollwerte) ·
+[Datenabdeckung in psql](docs/assets/screenshots/day-night-coverage.png) ·
 [Minuten-SQL](sql/minutes.sql) · [Datenabdeckung](sql/coverage.sql) ·
 [Manueller Ablauf mit Datenerhalt](docs/manual-demo.md)
 
