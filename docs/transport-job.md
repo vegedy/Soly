@@ -30,13 +30,13 @@ docker compose --env-file .env.example -p soly-transport exec -T jobmanager \
 Der JobManager erhält JDBC-URL, Benutzer und Passwort aus der
 Compose-Konfiguration. Der Job verwendet innerhalb des Stacks `kafka:19092`.
 `--broker` überschreibt diese Adresse bei Bedarf. Der Replay-Producer auf dem
-Host verwendet dagegen `localhost:$SOLY_KAFKA_PORT`.
+Host verwendet `127.0.0.1:$SOLY_KAFKA_PORT`.
 
 ```bash
 (cd ingestion && ./dev.sh setup && .venv/bin/python -m soly_ingestion.replay \
   --input examples/replay/events.jsonl --metadata examples/replay/metadata.json \
   --profile contracts/v1/examples/sensor-profile.json --installation-id demo_001 \
-  --broker "localhost:$SOLY_KAFKA_PORT" --topic "$run_topic" \
+  --broker "127.0.0.1:$SOLY_KAFKA_PORT" --topic "$run_topic" \
   --start 2026-10-06T11:00:00Z --end 2026-10-06T11:00:20Z --speed 0 --drain-ticks 2)
 docker compose --env-file .env.example -p soly-transport exec -T postgres sh -c \
   'PGPASSWORD="$POSTGRES_PASSWORD" psql -X -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 "$@"' \

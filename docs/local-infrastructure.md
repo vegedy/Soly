@@ -93,7 +93,7 @@ Compose-Standardwert. `--project-name` hat Vorrang vor `COMPOSE_PROJECT_NAME`.
 | Einstellung | Standard / Bedeutung |
 |---|---|
 | `COMPOSE_PROJECT_NAME` | `soly`; trennt Container, Netzwerk und benannte Volumes |
-| `SOLY_KAFKA_PORT` | `9092`; Host-Adresse `localhost:9092` |
+| `SOLY_KAFKA_PORT` | `9092`; Host-Adresse `127.0.0.1:9092` |
 | `SOLY_POSTGRES_PORT` | `5432`; intern `postgres:5432` |
 | `SOLY_FLINK_PORT` | `8081`; Oberfläche und REST unter `http://localhost:8081` |
 | `SOLY_KAFKA_TOPIC` | `soly-infra-smoke`; konfigurierbares Test-Topic |
@@ -107,7 +107,7 @@ Compose-Standardwert. `--project-name` hat Vorrang vor `COMPOSE_PROJECT_NAME`.
 | `SOLY_STACK_TIMEOUT` | `180` Sekunden je Bereitschaftsphase |
 
 Alle Host-Ports binden ausschließlich an **127.0.0.1**. Intern verwenden Kafka-
-Clients **`kafka:19092`**, Host-Clients **`localhost:<SOLY_KAFKA_PORT>`**. Kafka
+Clients **`kafka:19092`**, Host-Clients **`127.0.0.1:<SOLY_KAFKA_PORT>`**. Kafka
 veröffentlicht diese getrennten Adressen in seinen Broker-Metadaten. Controller-
 Port 9093 und Flink-RPC-Ports werden nicht auf dem Host veröffentlicht. Der Stack
 verwendet lokal Kafka PLAINTEXT; er ist für den eigenen Rechner vorgesehen.

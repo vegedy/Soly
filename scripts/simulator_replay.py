@@ -8,7 +8,7 @@ from pathlib import Path
 
 from scripts.check_pipeline import check_services
 from scripts.check_transport import INSTALLATION
-from scripts.stack import ROOT, Stack, StackError
+from scripts.stack import KAFKA_HOST, ROOT, Stack, StackError
 
 START = datetime(2026, 1, 1, tzinfo=UTC)
 PROFILE = ROOT / "contracts/v1/examples/sensor-profile.json"
@@ -17,6 +17,16 @@ DRAIN = 5
 
 
 def prepare(directory: Path, seed: int, changes: int) -> tuple[Path, Path]:
+    return prepare_dataset(
+        directory,
+        ["--count", str(changes), "--seed", str(seed)],
+        f"Generating {changes} changes and {SNAPSHOTS} snapshots (seed={seed}).",
+    )
+
+
+def prepare_dataset(
+    directory: Path, simulator_args: list[str], description: str
+) -> tuple[Path, Path]:
     if sys.version_info[:2] != (3, 12):
         raise StackError(
             "Python 3.12.x is required. Set SOLY_PYTHON to its executable path."
@@ -41,19 +51,13 @@ def prepare(directory: Path, seed: int, changes: int) -> tuple[Path, Path]:
         timeout=300,
     )
     data = directory / "measurements.jsonl"
-    print(
-        f"Generating {changes} changes and {SNAPSHOTS} snapshots (seed={seed}).",
-        flush=True,
-    )
+    print(description, flush=True)
     subprocess.run(
         [
             str(python),
             "-m",
             "soly_simulator",
-            "--count",
-            str(changes),
-            "--seed",
-            str(seed),
+            *simulator_args,
             "--output",
             str(data),
         ],
@@ -65,7 +69,13 @@ def prepare(directory: Path, seed: int, changes: int) -> tuple[Path, Path]:
 
 
 def replay(
-    stack: Stack, python: Path, data: Path, timeout: float, end: datetime
+    stack: Stack,
+    python: Path,
+    data: Path,
+    timeout: float,
+    end: datetime,
+    *,
+    start: datetime = START,
 ) -> None:
     subprocess.run(
         [
@@ -79,11 +89,11 @@ def replay(
             "--installation-id",
             INSTALLATION,
             "--broker",
-            f"localhost:{stack.env['SOLY_KAFKA_PORT']}",
+            f"{KAFKA_HOST}:{stack.env['SOLY_KAFKA_PORT']}",
             "--topic",
             stack.topic,
             "--start",
-            START.isoformat(),
+            start.isoformat(),
             "--end",
             end.isoformat(),
             "--speed",

@@ -14,7 +14,7 @@ from typing import Any
 from urllib.request import urlopen
 from uuid import uuid4
 
-from scripts.stack import ROOT, Stack, StackError
+from scripts.stack import KAFKA_HOST, ROOT, Stack, StackError
 
 INSTALLATION = "demo_001"
 BASE = {"schema_version": 1, "installation_id": INSTALLATION}
@@ -328,9 +328,8 @@ def check_run(
 
 def validate(stack: Stack) -> None:
     topic = f"soly21-transport-{uuid4().hex}"
-    broker = (
-        f"localhost:{int(stack.config['services']['kafka']['ports'][0]['published'])}"
-    )
+    port = int(stack.config["services"]["kafka"]["ports"][0]["published"])
+    broker = f"{KAFKA_HOST}:{port}"
     stack.sql((ROOT / "docker/transport-events.sql").read_text(encoding="utf-8"))
     stack.kafka(
         "kafka-topics",

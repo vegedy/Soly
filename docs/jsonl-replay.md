@@ -41,7 +41,7 @@ cd ingestion
   --input examples/replay/events.jsonl \
   --metadata examples/replay/metadata.json \
   --profile contracts/v1/examples/sensor-profile.json \
-  --installation-id demo_001 --broker localhost:19042 --topic soly-replay-demo \
+  --installation-id demo_001 --broker 127.0.0.1:19042 --topic soly-replay-demo \
   --start 2026-10-06T11:00:00Z --end 2026-10-06T11:00:20Z \
   --speed 0 --drain-ticks 2
 ~~~
@@ -69,7 +69,7 @@ vergleicht die vollständigen Nachrichten mit den erwarteten Daten. Den
 folgenden Befehl aus `ingestion/` ausführen.
 
 ~~~bash
-SOLY_REPLAY_TEST_BROKER=localhost:19042 ./dev.sh check
+SOLY_REPLAY_TEST_BROKER=127.0.0.1:19042 ./dev.sh check
 ~~~
 
 Unter Windows kann der Python-Client gegen den gleichen Broker laufen, wenn
@@ -77,7 +77,7 @@ der Port von Windows aus erreichbar ist. Nach `.\dev.ps1 setup` in
 `ingestion/` die Prüfung über PowerShell starten.
 
 ~~~powershell
-$env:SOLY_REPLAY_TEST_BROKER = 'localhost:19042'
+$env:SOLY_REPLAY_TEST_BROKER = '127.0.0.1:19042'
 .\dev.ps1 check
 ~~~
 

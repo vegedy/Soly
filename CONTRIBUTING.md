@@ -147,8 +147,8 @@ Dokumentationsänderungen sind keine erneuten Image-Builds erforderlich.
 
 ### README-Grafiken aktualisieren
 
-Unter [docs/assets/diagrams](docs/assets/diagrams) gibt es für `export`,
-`import` und `pipeline` jeweils eine animierte SVG-Datei und ein Standbild
+Unter [docs/assets/diagrams](docs/assets/diagrams) gibt es für `midday`,
+`evening` und `pipeline` jeweils eine animierte SVG-Datei und ein Standbild
 für reduzierte Bewegung. Übernimm Änderungen an Text, Farben und Geometrie
 in beide Dateien. Im Standbild (`-still.svg`) entfallen nur der Stilblock
 `<style id="motion">` und die Pfade mit `class="pulse"`.

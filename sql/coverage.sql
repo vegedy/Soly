@@ -10,4 +10,11 @@ SELECT convert_from(installation_id, 'UTF8') AS installation,
        quality_reasons
 FROM soly_energy_windows_v1
 WHERE evaluation_id = :'evaluation_id'
+-- Optional comma-separated ISO 8601 minute starts with explicit offsets.
+\if :{?minute_starts}
+  AND window_start_us IN (
+      SELECT extract(epoch FROM minute_start) * 1000000
+      FROM unnest(string_to_array(:'minute_starts', ',')::timestamptz[]) AS minute_start
+  )
+\endif
 ORDER BY installation_id, window_start_us, metric;

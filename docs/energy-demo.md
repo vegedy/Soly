@@ -1,10 +1,8 @@
 # Energieflüsse selbst prüfen
 
-Der Haushalt verbraucht in zwei aufeinanderfolgenden Minuten jeweils 10 Wh.
-Warum liefert er zuerst 30 Wh ins Netz und bezieht dann 20 Wh?
-Mit zwei SQL-Abfragen prüfst du die Energiebilanz und die Datenabdeckung
-für drei simulierte Minuten. Du brauchst weder eine PV-Anlage noch einen
-lokalen SQL-Client.
+Der Haushalt verbraucht mittags und abends jeweils 10 Wh. Mittags liefert
+die PV-Anlage die Energie, abends der Speicher. Mit zwei SQL-Abfragen prüfst
+du die Energiebilanz und Datenabdeckung der beiden Beispielminuten.
 
 **[Quickstart](#quickstart) · [Sollwerte](#sollwerte) · [Pipeline und Lasttest](#pipeline-und-lasttest) · [Manueller Weg](manual-demo.md)**
 
@@ -16,18 +14,14 @@ Für die erste Ausführung brauchst du Netzwerkzugriff oder die passenden
 Pakete und Images im Cache. Als [Richtwert](local-infrastructure.md#voraussetzungen)
 gelten 4 CPU-Kerne, 8 GiB RAM und 20 GiB freier Speicher für Docker.
 
-### Geprüften Stand laden
+### Soly laden
 
 Die Submodule verwenden SSH. Die temporäre Git-Option im Beispiel lädt sie
-über HTTPS und ändert keine globale Einstellung. Die Commit-ID fixiert den
-[geprüften Programmstand](demo-validation.md) einschließlich der Service-Versionen.
-Lass diese Anleitung im Browser geöffnet, da der Prüfstand vor der
-Veröffentlichung des Prüfprotokolls festgehalten wurde.
+über HTTPS und ändert keine globale Einstellung.
 
 ```bash
 git clone https://github.com/vegedy/Soly.git
 cd Soly
-git switch --detach dfb1203fd3d8f95631f2ca3b9189d78ebff216a3
 git -c 'url.https://github.com/vegedy/.insteadOf=git@github.com:vegedy/' \
   submodule update --init --recursive
 git submodule status
@@ -44,10 +38,12 @@ WSL2 die Befehle im selben Verzeichnis ausführen.
 ./dev.sh stack-demo
 ```
 
-Der Befehl erzeugt acht Startwerte und zehn Änderungen. Er startet Kafka,
+Der Befehl erzeugt acht Startwerte und acht Änderungen. Er startet Kafka,
 Flink und PostgreSQL in einem eigenen Compose-Projekt mit freien lokalen
-Ports. Nach dem Replay prüft er die drei Minuten und öffnet `psql` mit der
-Auswertungs-ID `soly-demo`. Die Sitzung bleibt für eigene Abfragen offen.
+Ports. Nach dem Replay prüft er die beiden Beispielminuten und öffnet
+`psql` mit der Auswertungs-ID `soly-demo`. Die Sitzung bleibt für eigene
+Abfragen offen. Beide SQL-Dateien sind auf die Beispielminuten eingestellt.
+[Prüfprotokoll zum Tag- und Nachtlauf](demo-validation.md#mittag-und-abend-soly-43)
 
 Am SQL-Prompt die folgenden Zeilen einzeln eingeben. Die erste zeigt die
 Energiebilanz, die zweite die Datenqualität jeder Kennzahl.
@@ -66,7 +62,7 @@ der [manuelle Weg mit Datenerhalt](manual-demo.md).
 
 - **Submodule fehlen.** Prüfe mit `git submodule status` die drei Einträge.
   Ein Minuszeichen bedeutet, dass die Initialisierung fehlt. Der
-  [Checkout über HTTPS](#geprüften-stand-laden) funktioniert ohne SSH-Schlüssel.
+  [Checkout über HTTPS](#soly-laden) funktioniert ohne SSH-Schlüssel.
 - **Docker ist nicht erreichbar.** Prüfe mit `docker info` und
   `docker compose version` in derselben Shell, in der du die Demo startest.
 - **HTTP-Fehler bei der lokalen Flink-Abfrage.** Wenn ein Proxy gesetzt ist,
@@ -75,30 +71,34 @@ der [manuelle Weg mit Datenerhalt](manual-demo.md).
 
 ## Sollwerte
 
-Anlage `demo_001`, 1. Januar 2026. Jede Zeile umfasst eine volle UTC-Minute.
+Anlage `demo_001`, 21. August 2026. Jede Zeile umfasst eine volle Minute.
 Alle Energiemengen stehen in Wh.
 
-| UTC | Haus | PV | Netzbezug | Einspeisung | Laden | Entladen |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 00:00 | 10 | 0 | 30 | 0 | 20 | 0 |
-| 00:01 | 10 | 20 | 0 | 30 | 0 | 20 |
-| **00:02** | **10** | **0** | **20** | **0** | **10** | **0** |
+| MESZ | UTC | Haus | PV | Netzbezug | Einspeisung | Laden | Entladen |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 12:00 | 10:00 | 10 | 60 | 0 | 10 | 40 | 0 |
+| 22:00 | 20:00 | 10 | 0 | 0 | 0 | 0 | 10 |
 
-Die [Originalausgabe der Minutenabfrage](assets/screenshots/minutes.png)
-zeigt die Spaltennamen der Datenbank. `import_wh` und `export_wh` beziehen
+![Die Minutenabfrage zeigt für 10:00 und 20:00 UTC je 10 Wh Hausverbrauch und sechs vollständige Kennzahlen.](assets/screenshots/day-night-minutes.png)
+
+`import_wh` und `export_wh` beziehen
 sich auf das Netz, `charge_wh` und `discharge_wh` auf die Batterie.
 
-**Die mittlere Minute nachrechnen.** Um 00:01 UTC liefern PV und Batterie
-je 20 Wh. Nach Abzug von 30 Wh Einspeisung bleiben 10 Wh für das Haus.
+**Mittags** liefert die PV-Anlage 60 Wh. Nach 10 Wh für das Haus und 40 Wh
+für die Speicherladung bleiben 10 Wh für das Netz. **Abends** liefert
+der Speicher die gesamten 10 Wh für das Haus.
 
-**Die letzte Minute nachrechnen.** Zwischen 00:02 und 00:03 UTC liefert
-die PV-Anlage 0 W. Eine Minute entspricht 1/60 Stunde.
+Um 12:01 Uhr MESZ setzt das Szenario die Leistungswerte auf null. Diese
+synthetische Pause endet um 22:00 Uhr. Mit `\unset minute_starts` kannst du
+auch die Zwischenminuten abfragen.
 
-- Netzbezug → 1.200 W × 1/60 h = **20 Wh**
-- Batterieladung → 600 W × 1/60 h = **10 Wh**
-- Hausverbrauch → 20 Wh − 10 Wh = **10 Wh**
+### Weitere technische Prüffälle
 
-PV-Ertrag, Einspeisung und Entladung sind gültige 0 Wh.
+**Laden aus dem Netz.** Die Minute ab 00:02 UTC aus der früheren Demo
+liefert bei 0 Wh PV ein Beispiel für Netzladung. Aus 1.200 W Netzbezug
+werden in einer Minute 20 Wh. Davon gehen 10 Wh in den Speicher
+(600 W × 1/60 h) und 10 Wh ins Haus. Einspeisung und Entladung
+betragen je 0 Wh. Der Lauf ist separat [dokumentiert](demo-validation.md#kleine-auswertung).
 
 **Wenn PV und Netz gleichzeitig liefern.** Im separaten Pipeline-Test
 ergeben 900 W PV + 300 W Netzbezug − 600 W Ladung ebenfalls 600 W
@@ -111,18 +111,16 @@ hier jeden Anteil zwischen 0 und 5 Wh.
 
 [minutes.sql](../sql/minutes.sql) gruppiert innerhalb einer Auswertung
 nach Anlage und Minute. `complete_metrics = 6` bedeutet, dass alle sechs
-Minutenwerte vorliegen. [coverage.sql](../sql/coverage.sql) zeigt hier 18
+Minutenwerte vorliegen. [coverage.sql](../sql/coverage.sql) zeigt hier zwölf
 Zeilen mit je 60 gültigen Sekunden und leeren Qualitätsgründen.
 `valid_s = 60` beschreibt die Gültigkeit der Zustände über die ganze Minute.
 Auch ohne neue Meldung [gilt der letzte Zustand weiter](architecture.md#wann-ist-eine-zahl-belastbar).
 Ob ein Sensor noch erreichbar ist, zeigt die Abfrage nicht.
 
 <details>
-<summary>Alle 18 Zeilen aus der SQL-Sitzung ansehen</summary>
+<summary>Die zwölf Detailzeilen in psql ansehen</summary>
 
-![Für jede der sechs Kennzahlen in allen drei Minuten gilt valid_s = 60. Es fehlt keine Sekunde.](assets/screenshots/coverage.png)
-
-[In Originalgröße öffnen](assets/screenshots/coverage.png) · [Prüfprotokoll](demo-validation.md)
+[![Datenabdeckung für Mittag und Abend. Alle zwölf Kennzahlen haben 60 gültige, null fehlende, null ungültige und null konfliktbehaftete Sekunden.](assets/screenshots/day-night-coverage.png)](assets/screenshots/day-night-coverage.png)
 
 </details>
 

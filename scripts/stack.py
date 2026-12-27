@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+KAFKA_HOST = "127.0.0.1"
 SERVICES = ("kafka", "postgres", "jobmanager", "taskmanager")
 COMMANDS = tuple(
     f"stack-{name}" for name in ("build", "up", "status", "smoke", "down", "reset")
@@ -43,7 +44,7 @@ def check_external_kafka(port: int) -> None:
             result.extend(part)
         return bytes(result)
 
-    with socket.create_connection(("127.0.0.1", port), timeout=5) as connection:
+    with socket.create_connection((KAFKA_HOST, port), timeout=5) as connection:
         connection.sendall(struct.pack(">i", len(request)) + request)
         size = struct.unpack(">i", receive(connection, 4))[0]
         if not 12 <= size <= 1024 * 1024:
@@ -60,11 +61,11 @@ def check_external_kafka(port: int) -> None:
         advertised_port = struct.unpack_from(">i", response, 18 + host_size)[0]
     except (struct.error, UnicodeError) as error:
         raise StackError("Invalid Kafka metadata response.") from error
-    if (host, advertised_port) != ("localhost", port):
+    if (host, advertised_port) != (KAFKA_HOST, port):
         raise StackError(
-            f"Kafka advertises {host}:{advertised_port}, expected localhost:{port}."
+            f"Kafka advertises {host}:{advertised_port}, expected {KAFKA_HOST}:{port}."
         )
-    print(f"Host Kafka metadata OK: localhost:{port}", flush=True)
+    print(f"Host Kafka metadata OK: {KAFKA_HOST}:{port}", flush=True)
 
 
 class Stack:

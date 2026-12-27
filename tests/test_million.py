@@ -28,7 +28,7 @@ def test_replay_uses_the_simulator_interval_and_drains_without_pacing(
     assert command[:3] == ["python", "-m", "soly_ingestion.replay"]
     options = dict(zip(command[3::2], command[4::2], strict=True))
     assert options["--topic"] == "fresh"
-    assert options["--broker"] == "localhost:9001"
+    assert options["--broker"] == "127.0.0.1:9001"
     assert options["--speed"] == "0"
     assert options["--drain-ticks"] == "5"
     assert options["--start"] == "2026-01-01T00:00:00+00:00"

@@ -21,7 +21,7 @@ from scripts.check_transport import (
     submit_job,
     wait_running,
 )
-from scripts.stack import ROOT, Stack, StackError
+from scripts.stack import KAFKA_HOST, ROOT, Stack, StackError
 
 FAILURES = (StackError, subprocess.SubprocessError, OSError, ValueError, KeyError)
 
@@ -129,13 +129,13 @@ def run_pipeline(interrupt_processing: bool) -> int:
         if interrupt_processing:
             print(f"Canceling running Flink job {job_id} before replay.", flush=True)
             cancel_job(stack, job_id)
-        port = stack.env["SOLY_KAFKA_PORT"]
-        rows, diagnoses = publish_fixture(stack, f"localhost:{port}", stack.topic)
+        broker = f"{KAFKA_HOST}:{stack.env['SOLY_KAFKA_PORT']}"
+        rows, diagnoses = publish_fixture(stack, broker, stack.topic)
         check_run(stack, job_id, stack.topic, rows, diagnoses, 1, isolated=True)
         if interrupt_processing:
             raise StackError("Pipeline succeeded after the deliberate interruption.")
         cancel_job(stack, job_id)
-        check_energy(stack, f"localhost:{port}", track_job)
+        check_energy(stack, broker, track_job)
         print(
             "Pipeline passed: JSONL → Ingestion → Kafka → Flink → PostgreSQL.",
             flush=True,
